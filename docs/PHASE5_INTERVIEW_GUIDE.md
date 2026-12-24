@@ -1,0 +1,8 @@
+# CrisisVerse AI — Phase 5 Technical Interview Guide
+
+## Architecture & Engineering Trade-Offs
+1. **Modular Monolith vs Microservices:** Phase 5 uses a domain-modular Spring Boot monolith (`auth`, `player`, `campaign`, `mission`, `savegame`, `replay`, `timeline`, `optimization`, `storage`, `security`) so transactions (e.g., registration + profile creation, quota locking + save archival) remain ACID without distributed 2PC overhead.
+2. **JWT + Refresh Token Rotation:** Short-lived HS256 JWTs (`15m`) live in React memory (`useAuthStore`), while opaque `SecureRandom` refresh tokens are stored as SHA-256 hashes with `PESSIMISTIC_WRITE` rotation and family revocation on reuse, delivered via `HttpOnly` cookies + CSRF (`X-XSRF-TOKEN`) + Web Locks (`navigator.locks`).
+3. **Optimistic vs Pessimistic Locking:** Saves use `ETag`/`If-Match` (`currentRevision` + `@Version`) returning `409 Conflict` so concurrent edits never silently overwrite; storage quotas and mission completions use `PESSIMISTIC_WRITE` to guarantee strict invariants under concurrent requests.
+4. **Pure Java DSA Engine:** All graph/optimization algorithms (`BinaryMinHeap`, `DijkstraRouter`, `AStarRouter`, `GraphTraversalAnalyzer`, `HungarianAssigner`, `DinicMaxFlowSolver`, `KnapsackSupplyAllocator`, `EmergencyTaskScheduler`, `InfrastructureDependencyAnalyzer`, `KdTree2D`) are pure Java with zero Spring/DB dependencies, guarded by pre-allocation limits, `Semaphore(16)`, and per-user rate limiting.
+5. **Verified vs Unverified Boundary:** Client-reported outcomes, saves, replays, and alternate timelines are explicitly stored as `UNVERIFIED` until authoritative server-side replay verification is implemented.

@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:crisisverse-test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: false
+
+crisisverse:
+  security:
+    jwt:
+      secret: test-only-32-byte-signing-secret-key-2026!
+      access-expiration-sec: 300
+      refresh-expiration-sec: 3600
+
+logging:
+  level:
+    com.crisisverse: WARN

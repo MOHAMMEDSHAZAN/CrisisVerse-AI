@@ -1,0 +1,50 @@
+import { create } from 'zustand';
+import { audioManager } from '@/services/audioManager';
+import { type UserSettings, loadUserSettings, saveUserSettings } from '@/services/saveManager';
+
+export type AppScreen = 'MENU' | 'GAME';
+export type AppModal =
+  | 'SETTINGS'
+  | 'ABOUT'
+  | 'CAMPAIGN'
+  | 'SANDBOX'
+  | 'ALGO_LAB'
+  | 'BUTTERFLY'
+  | 'REPLAY'
+  | 'TIMELINES'
+  | 'CHAMPIONSHIP'
+  | 'TOURNAMENT'
+  | 'COACH'
+  | 'PROGRESSION'
+  | 'AUTH'
+  | 'PROFILE'
+  | 'CLOUD_SAVES'
+  | 'CLOUD_REPLAYS'
+  | 'CLOUD_TIMELINES'
+  | null;
+
+interface AppStore {
+  screen: AppScreen;
+  modal: AppModal;
+  settings: UserSettings;
+  setScreen: (screen: AppScreen) => void;
+  setModal: (modal: AppModal) => void;
+  updateSettings: (partial: Partial<UserSettings>) => void;
+}
+
+const initialSettings = loadUserSettings();
+audioManager.setEnabled(initialSettings.soundEnabled);
+
+export const useAppStore = create<AppStore>((set, get) => ({
+  screen: 'MENU',
+  modal: null,
+  settings: initialSettings,
+  setScreen: (screen) => set({ screen }),
+  setModal: (modal) => set({ modal }),
+  updateSettings: (partial) => {
+    const next = { ...get().settings, ...partial };
+    audioManager.setEnabled(next.soundEnabled);
+    saveUserSettings(next);
+    set({ settings: next });
+  },
+}));

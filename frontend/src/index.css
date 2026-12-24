@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+@import './styles/tokens.css';
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--cv-bg-canvas);
+    color: var(--cv-text-primary);
+    font-family: var(--cv-font-sans);
+  }
+}
+
+.font-mono-telemetry {
+  font-family: var(--cv-font-mono);
+  font-variant-numeric: tabular-nums;
+}

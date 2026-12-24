@@ -1,0 +1,86 @@
+[
+  {
+    "id": "operation-rising-waters",
+    "missionCode": "M-01",
+    "title": "Operation Rising Waters",
+    "description": "Monsoon storm surge overflows the drainage canal. Rescue stranded residents and reroute around flooded streets.",
+    "disasterType": "FLOOD",
+    "difficulty": "STANDARD",
+    "durationSeconds": 360,
+    "scenarioVersion": "4.0.0",
+    "prerequisiteMissionId": null,
+    "supportedModes": "CAMPAIGN,TRAINING,SANDBOX,CHAMPIONSHIP",
+    "objectives": [
+      "Rescue & shelter all affected civilians",
+      "Keep simulated casualties below 5"
+    ]
+  },
+  {
+    "id": "faultline-protocol",
+    "missionCode": "M-02",
+    "title": "Faultline Protocol",
+    "description": "A simulated 6.2M tremor damages urban structures, blocks roads with debris, and injures civilians requiring hospital care.",
+    "disasterType": "EARTHQUAKE",
+    "difficulty": "HARD",
+    "durationSeconds": 360,
+    "scenarioVersion": "4.0.0",
+    "prerequisiteMissionId": "operation-rising-waters",
+    "supportedModes": "CAMPAIGN,SANDBOX,CHAMPIONSHIP",
+    "objectives": [
+      "Rescue & shelter all affected civilians",
+      "Keep simulated casualties below 5"
+    ]
+  },
+  {
+    "id": "ember-cascade",
+    "missionCode": "M-03",
+    "title": "Ember Cascade",
+    "description": "Multiple urban building fires threaten adjacent neighborhoods. Deploy fire trucks to suppress blazes while evacuating residents.",
+    "disasterType": "WILDFIRE",
+    "difficulty": "HARD",
+    "durationSeconds": 360,
+    "scenarioVersion": "4.0.0",
+    "prerequisiteMissionId": "faultline-protocol",
+    "supportedModes": "CAMPAIGN,SANDBOX,CHAMPIONSHIP",
+    "objectives": [
+      "Rescue & shelter all affected civilians",
+      "Extinguish all active urban fires",
+      "Keep simulated casualties below 5"
+    ]
+  },
+  {
+    "id": "blackout-protocol",
+    "missionCode": "M-04",
+    "title": "Blackout Protocol",
+    "description": "A substation failure degrades hospital capacity and disables traffic signals. Restore grid power and evacuate vulnerable citizens.",
+    "disasterType": "POWER_OUTAGE",
+    "difficulty": "HARD",
+    "durationSeconds": 360,
+    "scenarioVersion": "4.0.0",
+    "prerequisiteMissionId": "ember-cascade",
+    "supportedModes": "CAMPAIGN,SANDBOX,CHAMPIONSHIP",
+    "objectives": [
+      "Rescue & shelter all affected civilians",
+      "Restore offline power substations",
+      "Keep simulated casualties below 5"
+    ]
+  },
+  {
+    "id": "chain-reaction",
+    "missionCode": "M-05",
+    "title": "Chain Reaction",
+    "description": "Cascading floodwaters, substation failure, and an active urban fire test your tactical prioritization and resource allocation.",
+    "disasterType": "MULTI_HAZARD",
+    "difficulty": "EXTREME",
+    "durationSeconds": 420,
+    "scenarioVersion": "4.0.0",
+    "prerequisiteMissionId": "blackout-protocol",
+    "supportedModes": "CAMPAIGN,SANDBOX,CHAMPIONSHIP",
+    "objectives": [
+      "Rescue & shelter all affected civilians",
+      "Extinguish all active urban fires",
+      "Restore offline power substations",
+      "Keep simulated casualties below 5"
+    ]
+  }
+]

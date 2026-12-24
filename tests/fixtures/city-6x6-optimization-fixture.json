@@ -1,0 +1,14 @@
+{
+  "fixtureVersion": "1.0",
+  "description": "Shared 6x6 fictional Bengaluru-inspired city graph, closures, vehicles, tasks, and dependency DAG for TS-Java parity testing.",
+  "gridSize": 6,
+  "nodeSpacing": 100.0,
+  "closedEdges": ["E_H_2_2", "E_V_2_2"],
+  "floodedEdges": [{"id": "E_H_1_1", "floodSeverity": 0.45}],
+  "sampleRoute": {"source": "N_0_0", "target": "N_5_5", "vehicleType": "AMBULANCE"},
+  "assignmentMatrix": {
+    "vehicleIds": ["AMB-1", "RES-1", "FIRE-1"],
+    "taskIds": ["TASK-1", "TASK-2", "TASK-3"],
+    "costMatrix": [[12.0, 28.0, 18.0], [14.0, 10.0, 22.0], [30.0, 19.0, 9.0]]
+  }
+}
