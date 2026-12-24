@@ -1,10 +1,15 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 5G — Enterprise Security Hardening, QA, Performance & Backend Finalization  
-**Phase Status:** Completed (PASS)  
+**Current Phase:** Phase 6A — GitHub Publication & Environment Readiness  
+**Phase Status:** GitHub Published (PASS) · Phase 6A Docker Setup (BLOCKED — 9.44 GB free on C:)  
 **Last Updated:** 2026-12-24  
 
 ---
+
+## 0. GitHub Publication & Phase 6A Status
+- **GitHub Repository:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI` (`PUBLIC`, `main` branch, tag `v0.5.0`)
+- **Commit:** `a80dccfeb50f6c03dce2218952abb18820c93171` (`315` files, `0` secrets/DB files committed)
+- **Phase 6A Check:** `C:` has `9.44 GB` free (below the `25–30 GB` recommended minimum for Docker Desktop + WSL 2 + PostGIS + Redis images), so `winget install -e --id Docker.DockerDesktop` was safely withheld. Virtualization is enabled (`VirtualizationFirmwareEnabled=True`), and ports `5432`/`6379` are free.
 
 ## 1. Completed in Phase 5 (Stages 5A–5G)
 - **Phase 5A–5B:** Java 21 + Spring Boot 3.4.3 modular monolith, Flyway `V1`, JWT + `HttpOnly` refresh token rotation with reuse detection, BCrypt(12), CSRF, CORS, and RBAC (`PLAYER` / `ADMIN`).
