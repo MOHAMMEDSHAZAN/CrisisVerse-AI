@@ -1,15 +1,16 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 6A — GitHub Publication & Environment Readiness  
-**Phase Status:** GitHub Published (PASS) · Phase 6A Docker Setup (BLOCKED — 9.44 GB free on C:)  
+**Current Phase:** Phase 6B — PostgreSQL Integration & Testcontainers CI  
+**Phase Status:** Completed (PASS — Remote CI PostgreSQL Verified; Local H2 Migration Pending)  
 **Last Updated:** 2026-12-24  
 
 ---
 
-## 0. GitHub Publication & Phase 6A Status
+## 0. Phase 6B & GitHub Publication Status
 - **GitHub Repository:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI` (`PUBLIC`, `main` branch, tag `v0.5.0`)
-- **Commit:** `a80dccfeb50f6c03dce2218952abb18820c93171` (`315` files, `0` secrets/DB files committed)
-- **Phase 6A Check:** `C:` has `9.44 GB` free (below the `25–30 GB` recommended minimum for Docker Desktop + WSL 2 + PostGIS + Redis images), so `winget install -e --id Docker.DockerDesktop` was safely withheld. Virtualization is enabled (`VirtualizationFirmwareEnabled=True`), and ports `5432`/`6379` are free.
+- **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/1` (`feature/phase-6b-postgresql` -> `main`)
+- **GitHub Actions CI (`51635841358`):** `frontend-ci` PASS (26s), `backend-ci` PASS (50s), `postgres-integration` PASS (53s against `postgres:16-alpine` via Testcontainers `1.21.4`)
+- **PostgreSQL & Migration:** Added `postgresql`, `flyway-database-postgresql`, `testcontainers`, profiles (`dev-h2`, `dev-postgres`, `integration-test`, `prod`), `V4__query_indexes.sql`, `H2ToPostgresMigrator`, and `PostgresIntegrationIT`. Actual local `backend/data/crisisverse-dev.mv.db` migration remains pending local PostgreSQL/Docker availability (`9.44 GB` free on `C:`).
 
 ## 1. Completed in Phase 5 (Stages 5A–5G)
 - **Phase 5A–5B:** Java 21 + Spring Boot 3.4.3 modular monolith, Flyway `V1`, JWT + `HttpOnly` refresh token rotation with reuse detection, BCrypt(12), CSRF, CORS, and RBAC (`PLAYER` / `ADMIN`).
