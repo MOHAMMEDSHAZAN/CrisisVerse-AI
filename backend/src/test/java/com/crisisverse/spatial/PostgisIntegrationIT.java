@@ -139,8 +139,8 @@ class PostgisIntegrationIT {
                                 "disasterZoneId", "zone-flood-1",
                                 "closeIntersectingRoads", true))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.affectedFacilitiesCount").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
-                .andExpect(jsonPath("$.affectedRoadSegmentsCount").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.affectedFacilityIds.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.affectedRoadSegmentIds.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
                 .andReturn();
         JsonNode impactJson = objectMapper.readTree(impactRes.getResponse().getContentAsString());
         assertThat(impactJson.get("affectedFacilityIds").toString()).contains("fac-resc-1");
