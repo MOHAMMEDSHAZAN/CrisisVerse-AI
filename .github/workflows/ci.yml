@@ -84,6 +84,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
           cache: 'maven'
+      - run: chmod +x mvnw
       - name: Run PostGIS Testcontainers Integration Suite
         env:
           DOCKER_API_VERSION: '1.44'
