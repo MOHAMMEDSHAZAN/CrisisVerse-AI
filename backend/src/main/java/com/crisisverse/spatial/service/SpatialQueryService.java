@@ -1,6 +1,10 @@
 package com.crisisverse.spatial.service;
 
+import com.crisisverse.cache.CacheKeys;
+import com.crisisverse.cache.CacheService;
 import com.crisisverse.common.ApiException;
+import com.crisisverse.redis.RedisProperties;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.crisisverse.spatial.dto.SpatialDtos.DisasterImpactRequest;
 import com.crisisverse.spatial.dto.SpatialDtos.DisasterImpactView;
 import com.crisisverse.spatial.dto.SpatialDtos.DistanceRequest;
@@ -29,12 +33,20 @@ import org.springframework.stereotype.Service;
 public class SpatialQueryService {
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
+    private final CacheService cacheService;
+    private final RedisProperties redisProperties;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private volatile SpatialCapabilitiesView cachedCapabilities;
 
-    public SpatialQueryService(JdbcTemplate jdbc, DataSource dataSource) {
+    public SpatialQueryService(
+            JdbcTemplate jdbc,
+            DataSource dataSource,
+            CacheService cacheService,
+            RedisProperties redisProperties) {
         this.jdbc = jdbc;
         this.dataSource = dataSource;
+        this.cacheService = cacheService;
+        this.redisProperties = redisProperties;
     }
 
     public SpatialCapabilitiesView getCapabilities() {
@@ -85,7 +97,13 @@ public class SpatialQueryService {
 
     public List<SpatialDatasetView> listDatasets() {
         requirePostgis();
-        return jdbc.query(
+        String key = CacheKeys.spatialDatasets(redisProperties.getKeyPrefix(), "v1");
+        return cacheService.getOrLoad(
+                "spatial_datasets",
+                key,
+                redisProperties.getTtlSpatialDatasetsSec(),
+                new TypeReference<List<SpatialDatasetView>>() {},
+                () -> jdbc.query(
                 """
                 SELECT id, name, version, crs, source_description, synthetic, available,
                        bbox_min_lon, bbox_min_lat, bbox_max_lon, bbox_max_lat, imported_at
@@ -103,7 +121,7 @@ public class SpatialQueryService {
                         rs.getDouble("bbox_min_lat"),
                         rs.getDouble("bbox_max_lon"),
                         rs.getDouble("bbox_max_lat"),
-                        rs.getTimestamp("imported_at").toInstant()));
+                        rs.getTimestamp("imported_at").toInstant())));
     }
 
     public SpatialDatasetView requireDataset(String datasetId) {
@@ -136,7 +154,14 @@ public class SpatialQueryService {
 
     public List<SpatialRegionView> listRegions(String datasetId) {
         requirePostgis();
-        return jdbc.query(
+        SpatialDatasetView ds = requireDataset(datasetId);
+        String key = CacheKeys.spatialRegions(redisProperties.getKeyPrefix(), datasetId, ds.version());
+        return cacheService.getOrLoad(
+                "spatial_regions",
+                key,
+                redisProperties.getTtlSpatialRegionsSec(),
+                new TypeReference<List<SpatialRegionView>>() {},
+                () -> jdbc.query(
                 """
                 SELECT id, dataset_id, region_name, region_type, area_sq_meters, ST_AsGeoJSON(geom) AS geojson
                 FROM spatial_regions WHERE dataset_id = ? ORDER BY id
@@ -148,7 +173,7 @@ public class SpatialQueryService {
                         rs.getString("region_type"),
                         rs.getDouble("area_sq_meters"),
                         rs.getString("geojson")),
-                datasetId);
+                datasetId));
     }
 
     public SpatialRegionView getRegion(String regionId) {
@@ -347,7 +372,24 @@ public class SpatialQueryService {
             params = new Object[] {lon, lat, datasetId, lon, lat, safeRadius, safeLimit};
         }
 
-        return jdbc.query(
+        SpatialDatasetView ds = requireDataset(datasetId);
+        String key = CacheKeys.spatialNearby(
+                redisProperties.getKeyPrefix(),
+                datasetId,
+                ds.version(),
+                lon,
+                lat,
+                safeRadius,
+                facilityType,
+                availableOnly,
+                safeLimit);
+
+        return cacheService.getOrLoad(
+                "spatial_nearby",
+                key,
+                redisProperties.getTtlSpatialNearbySec(),
+                new TypeReference<List<NearbyFacilityView>>() {},
+                () -> jdbc.query(
                 sql.toString(),
                 (rs, i) -> new NearbyFacilityView(
                         new SpatialFacilityView(
@@ -361,7 +403,17 @@ public class SpatialQueryService {
                                 rs.getDouble("lat")),
                         Math.round(rs.getDouble("dist_m") * 100.0) / 100.0,
                         "Straight-line geodesic distance (ST_Distance geography); not road travel distance."),
-                params);
+                params));
+    }
+
+    public void evictSpatialDatasetCaches(String datasetId, String datasetVersion) {
+        cacheService.evictAfterCommit(
+                "spatial_datasets", CacheKeys.spatialDatasets(redisProperties.getKeyPrefix(), "v1"));
+        if (datasetId != null && datasetVersion != null) {
+            cacheService.evictAfterCommit(
+                    "spatial_regions",
+                    CacheKeys.spatialRegions(redisProperties.getKeyPrefix(), datasetId, datasetVersion));
+        }
     }
 
     public DistanceResponse computeDistance(DistanceRequest req) {

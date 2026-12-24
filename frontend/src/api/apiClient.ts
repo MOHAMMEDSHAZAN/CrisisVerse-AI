@@ -5,6 +5,7 @@ export interface ProblemDetailPayload {
   status?: number;
   detail?: string;
   correlationId?: string;
+  retryAfterSeconds?: number;
   errors?: Record<string, string>;
 }
 
@@ -13,6 +14,7 @@ export class ApiError extends Error {
   readonly title: string;
   readonly detail: string;
   readonly correlationId?: string;
+  readonly retryAfterSeconds?: number;
   readonly fieldErrors?: Record<string, string>;
   readonly isNetworkError: boolean;
   readonly isTimeout: boolean;
@@ -22,6 +24,7 @@ export class ApiError extends Error {
     title: string;
     detail: string;
     correlationId?: string;
+    retryAfterSeconds?: number;
     fieldErrors?: Record<string, string>;
     isNetworkError?: boolean;
     isTimeout?: boolean;
@@ -32,6 +35,7 @@ export class ApiError extends Error {
     this.title = opts.title;
     this.detail = opts.detail;
     this.correlationId = opts.correlationId;
+    this.retryAfterSeconds = opts.retryAfterSeconds;
     this.fieldErrors = opts.fieldErrors;
     this.isNetworkError = Boolean(opts.isNetworkError);
     this.isTimeout = Boolean(opts.isTimeout);
@@ -68,6 +72,11 @@ interface TokenProvider {
 let tokenProvider: TokenProvider | null = null;
 let cachedCsrfToken: { headerName: string; token: string } | null = null;
 let singleFlightRefresh: Promise<string | null> | null = null;
+const rateLimitCooldownUntil = new Map<string, number>();
+
+export function clearRateLimitCooldownsForTest(): void {
+  rateLimitCooldownUntil.clear();
+}
 
 export function registerTokenProvider(provider: TokenProvider): void {
   tokenProvider = provider;
@@ -162,6 +171,18 @@ export async function apiRequest<T>(
   }
 
   const controller = new AbortController();
+  const cooldownKey = `${method}:${path.split('?')[0]}`;
+  const cooldownUntil = rateLimitCooldownUntil.get(cooldownKey);
+  if (cooldownUntil && Date.now() < cooldownUntil) {
+    const remainingSec = Math.max(1, Math.ceil((cooldownUntil - Date.now()) / 1000));
+    throw new ApiError({
+      status: 429,
+      title: 'RATE_LIMIT_COOLDOWN',
+      detail: `Rate limit active. Please retry in ${remainingSec}s.`,
+      correlationId,
+      retryAfterSeconds: remainingSec,
+    });
+  }
   const timeoutId = setTimeout(() => controller.abort('TIMEOUT'), timeoutMs);
   const onExternalAbort = () => controller.abort('EXTERNAL_ABORT');
   options.signal?.addEventListener('abort', onExternalAbort, { once: true });
@@ -234,11 +255,32 @@ export async function apiRequest<T>(
     if (options.requiresCsrf && response.status === 403) {
       clearCachedCsrfToken();
     }
+    const retryAfterHeader = response.headers.get('Retry-After');
+    const parsedRetryAfter = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : NaN;
+    const retryAfterSeconds = Number.isFinite(parsedRetryAfter)
+      ? Math.max(1, parsedRetryAfter)
+      : problem.retryAfterSeconds;
+
+    if (response.status === 429 && retryAfterSeconds) {
+      rateLimitCooldownUntil.set(
+        `${method}:${path.split('?')[0]}`,
+        Date.now() + Math.min(retryAfterSeconds, 120) * 1000,
+      );
+    }
+
+    const fallbackDetail =
+      response.status === 429
+        ? `Too many requests. Please wait ${retryAfterSeconds ?? 5}s before retrying.`
+        : response.status === 503
+          ? 'Backend service is temporarily degraded or unavailable. Offline simulation remains active.'
+          : response.statusText || 'Request failed.';
+
     throw new ApiError({
       status: response.status,
       title: problem.title ?? `HTTP_${response.status}`,
-      detail: problem.detail ?? response.statusText ?? 'Request failed.',
+      detail: problem.detail ?? fallbackDetail,
       correlationId: problem.correlationId ?? respCorrelationId,
+      retryAfterSeconds,
       fieldErrors: problem.errors,
     });
   }

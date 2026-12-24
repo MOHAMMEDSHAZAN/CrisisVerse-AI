@@ -20,6 +20,20 @@ crisisverse:
     cookie:
       secure: true
       same-site: Strict
+  redis:
+    cache:
+      enabled: ${REDIS_CACHE_ENABLED:true}
+      host: ${REDIS_CACHE_HOST}
+      port: ${REDIS_CACHE_PORT:6379}
+      password: ${REDIS_CACHE_PASSWORD}
+      ssl: ${REDIS_CACHE_SSL:false}
+    security:
+      enabled: true
+      host: ${REDIS_SECURITY_HOST}
+      port: ${REDIS_SECURITY_PORT:6380}
+      password: ${REDIS_SECURITY_PASSWORD}
+      ssl: ${REDIS_SECURITY_SSL:false}
+      fail-closed: true
 
 logging:
   level:

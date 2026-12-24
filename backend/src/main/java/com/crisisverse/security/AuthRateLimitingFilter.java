@@ -1,75 +1,124 @@
 package com.crisisverse.security;
 
+import com.crisisverse.auth.token.AuthenticatedPrincipal;
+import com.crisisverse.cache.CacheKeys;
+import com.crisisverse.ratelimit.InMemoryRateLimiter;
+import com.crisisverse.ratelimit.RateLimitPolicyRegistry;
+import com.crisisverse.ratelimit.RateLimiter.RateLimitDecision;
+import com.crisisverse.ratelimit.RateLimiter.RateLimitPolicy;
+import com.crisisverse.ratelimit.RedisRateLimiter;
+import com.crisisverse.redis.RedisProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.time.Instant;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Local in-memory rate limiter for /api/v1/auth/** endpoints.
- * Limitation: Single-instance memory only; distributed deployments require Redis-backed rate limiting.
+ * Distributed rate-limiting filter across /api/v1/**.
+ * Delegates to RedisRateLimiter (atomic Lua token bucket on Security Redis)
+ * or InMemoryRateLimiter in explicit local H2 development mode.
  */
 @Component
 public class AuthRateLimitingFilter extends OncePerRequestFilter {
-    private static final int DEFAULT_MAX_REQUESTS_PER_MINUTE = 40;
-    private final Map<String, WindowCounter> counters = new ConcurrentHashMap<>();
-    private volatile int maxRequestsPerMinute = DEFAULT_MAX_REQUESTS_PER_MINUTE;
+    private final RedisRateLimiter redisRateLimiter;
+    private final InMemoryRateLimiter inMemoryRateLimiter;
+    private final RateLimitPolicyRegistry policyRegistry;
+    private final RedisProperties redisProperties;
+
+    public AuthRateLimitingFilter(
+            RedisRateLimiter redisRateLimiter,
+            InMemoryRateLimiter inMemoryRateLimiter,
+            RateLimitPolicyRegistry policyRegistry,
+            RedisProperties redisProperties) {
+        this.redisRateLimiter = redisRateLimiter;
+        this.inMemoryRateLimiter = inMemoryRateLimiter;
+        this.policyRegistry = policyRegistry;
+        this.redisProperties = redisProperties;
+    }
 
     public void setMaxRequestsPerMinuteForTest(int max) {
-        this.maxRequestsPerMinute = max;
-        this.counters.clear();
+        inMemoryRateLimiter.overrideCapacityForTest("AUTH_LOGIN", max);
+        inMemoryRateLimiter.overrideCapacityForTest("AUTH_REGISTER", max);
+        inMemoryRateLimiter.overrideCapacityForTest("AUTH_REFRESH", max);
+        inMemoryRateLimiter.overrideCapacityForTest("AUTH_PASSWORD_CHANGE", max);
+        inMemoryRateLimiter.overrideCapacityForTest("API_GENERAL", max);
     }
 
     public void resetForTest() {
-        this.maxRequestsPerMinute = DEFAULT_MAX_REQUESTS_PER_MINUTE;
-        this.counters.clear();
+        inMemoryRateLimiter.resetForTest();
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getRequestURI().startsWith("/api/v1/auth/");
+        String uri = request.getRequestURI();
+        if (!uri.startsWith("/api/v1/")) {
+            return true;
+        }
+        return "/api/v1/health".equals(uri)
+                || "/api/v1/infrastructure/status".equals(uri)
+                || "/api/v1/spatial/capabilities".equals(uri)
+                || "/api/v1/auth/csrf".equals(uri);
     }
 
     @Override
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        String key = request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
-        long currentMinute = Instant.now().getEpochSecond() / 60;
+        RateLimitPolicy policy = policyRegistry.resolve(request.getMethod(), request.getRequestURI());
+        String identity = resolveHashedIdentity(request);
+        RateLimitDecision decision = redisRateLimiter.checkAndConsume(policy, identity);
 
-        WindowCounter counter = counters.compute(key, (k, existing) -> {
-            if (existing == null || existing.minute != currentMinute) {
-                return new WindowCounter(currentMinute, 1);
-            }
-            existing.count++;
-            return existing;
-        });
+        response.setHeader("X-RateLimit-Limit", String.valueOf(decision.limit()));
+        response.setHeader("X-RateLimit-Remaining", String.valueOf(decision.remaining()));
 
-        if (counter.count > maxRequestsPerMinute) {
-            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+        String cid = MDC.get("correlationId");
+        String cidSafe = cid == null ? "" : cid.replace("\"", "");
+
+        if (decision.dependencyUnavailable()) {
+            response.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
+            response.setHeader("Retry-After", String.valueOf(Math.max(1L, decision.retryAfterSeconds())));
             response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-            response.getWriter().write(
-                    "{\"title\":\"RATE_LIMIT_EXCEEDED\",\"status\":429,\"detail\":\"Too many authentication requests.\"}");
+            response.getWriter().write(String.format(
+                    "{\"title\":\"SECURITY_DEPENDENCY_UNAVAILABLE\",\"status\":503,\"detail\":\"Distributed security rate limiter is temporarily unavailable.\",\"correlationId\":\"%s\"}",
+                    cidSafe));
             return;
         }
+
+        if (!decision.allowed()) {
+            long retryAfter = Math.max(1L, decision.retryAfterSeconds());
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setHeader("Retry-After", String.valueOf(retryAfter));
+            response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+            response.getWriter().write(String.format(
+                    "{\"title\":\"RATE_LIMIT_EXCEEDED\",\"status\":429,\"detail\":\"Rate limit exceeded for %s. Retry after %d seconds.\",\"retryAfterSeconds\":%d,\"correlationId\":\"%s\"}",
+                    policy.group(), retryAfter, retryAfter, cidSafe));
+            return;
+        }
+
         filterChain.doFilter(request, response);
     }
 
-    private static final class WindowCounter {
-        final long minute;
-        int count;
-
-        WindowCounter(long minute, int count) {
-            this.minute = minute;
-            this.count = count;
+    private String resolveHashedIdentity(HttpServletRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AuthenticatedPrincipal p) {
+            return "u_" + CacheKeys.sha256Hex(p.userId()).substring(0, 24);
         }
+        String ip = request.getRemoteAddr();
+        if (redisProperties.isTrustProxyHeaders()) {
+            String fwd = request.getHeader("X-Forwarded-For");
+            if (fwd != null && !fwd.isBlank()) {
+                ip = fwd.split(",")[0].trim();
+            }
+        }
+        String safeIp = (ip == null || ip.isBlank()) ? "unknown" : ip;
+        return "ip_" + CacheKeys.sha256Hex(safeIp).substring(0, 24);
     }
 }

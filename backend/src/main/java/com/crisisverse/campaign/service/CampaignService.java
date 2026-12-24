@@ -1,10 +1,13 @@
 package com.crisisverse.campaign.service;
 
+import com.crisisverse.cache.CacheKeys;
+import com.crisisverse.cache.CacheService;
 import com.crisisverse.campaign.entity.CampaignMission;
 import com.crisisverse.campaign.entity.PlayerCampaignProgress;
 import com.crisisverse.campaign.repository.CampaignMissionRepository;
 import com.crisisverse.campaign.repository.PlayerCampaignProgressRepository;
 import com.crisisverse.common.ApiException;
+import com.crisisverse.redis.RedisProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Arrays;
@@ -17,17 +20,25 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CampaignService {
+    private static final String CATALOG_VERSION = "v1";
+
     private final CampaignMissionRepository missionRepository;
     private final PlayerCampaignProgressRepository progressRepository;
     private final ObjectMapper objectMapper;
+    private final CacheService cacheService;
+    private final RedisProperties redisProperties;
 
     public CampaignService(
             CampaignMissionRepository missionRepository,
             PlayerCampaignProgressRepository progressRepository,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            CacheService cacheService,
+            RedisProperties redisProperties) {
         this.missionRepository = missionRepository;
         this.progressRepository = progressRepository;
         this.objectMapper = objectMapper;
+        this.cacheService = cacheService;
+        this.redisProperties = redisProperties;
     }
 
     public record MissionCatalogView(
@@ -59,17 +70,40 @@ public class CampaignService {
 
     @Transactional(readOnly = true)
     public List<MissionCatalogView> listMissions() {
-        return missionRepository.findAllByOrderByMissionCodeAsc().stream()
-                .map(this::toCatalogView)
-                .toList();
+        String key = CacheKeys.missionsCatalog(redisProperties.getKeyPrefix(), CATALOG_VERSION);
+        return cacheService.getOrLoad(
+                "missions",
+                key,
+                redisProperties.getTtlMissionsSec(),
+                new TypeReference<List<MissionCatalogView>>() {},
+                () -> missionRepository.findAllByOrderByMissionCodeAsc().stream()
+                        .map(this::toCatalogView)
+                        .toList());
     }
 
     @Transactional(readOnly = true)
     public MissionCatalogView getMission(String missionId) {
-        CampaignMission mission = missionRepository.findById(missionId)
-                .orElseThrow(() -> new ApiException(
-                        HttpStatus.NOT_FOUND, "MISSION_NOT_FOUND", "Campaign mission not found."));
-        return toCatalogView(mission);
+        String key = CacheKeys.missionById(redisProperties.getKeyPrefix(), missionId, CATALOG_VERSION);
+        return cacheService.getOrLoad(
+                "mission_detail",
+                key,
+                redisProperties.getTtlMissionsSec(),
+                new TypeReference<MissionCatalogView>() {},
+                () -> {
+                    CampaignMission mission = missionRepository.findById(missionId)
+                            .orElseThrow(() -> new ApiException(
+                                    HttpStatus.NOT_FOUND, "MISSION_NOT_FOUND", "Campaign mission not found."));
+                    return toCatalogView(mission);
+                });
+    }
+
+    public void evictMissionCatalog(String missionId) {
+        cacheService.evictAfterCommit(
+                "missions", CacheKeys.missionsCatalog(redisProperties.getKeyPrefix(), CATALOG_VERSION));
+        if (missionId != null && !missionId.isBlank()) {
+            cacheService.evictAfterCommit(
+                    "mission_detail", CacheKeys.missionById(redisProperties.getKeyPrefix(), missionId, CATALOG_VERSION));
+        }
     }
 
     @Transactional(readOnly = true)
