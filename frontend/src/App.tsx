@@ -56,6 +56,11 @@ const CloudTimelineLibraryModal = lazy(() =>
     default: m.CloudTimelineLibraryModal,
   })),
 );
+const SpatialIntelligenceLabModal = lazy(() =>
+  import('@/features/spatial/SpatialIntelligenceLabModal').then((m) => ({
+    default: m.SpatialIntelligenceLabModal,
+  })),
+);
 
 export function App() {
   const screen = useAppStore((s) => s.screen);
@@ -103,6 +108,7 @@ export function App() {
         <CloudSavesModal />
         <CloudReplayLibraryModal />
         <CloudTimelineLibraryModal />
+        <SpatialIntelligenceLabModal />
       </Suspense>
     </>
   );
