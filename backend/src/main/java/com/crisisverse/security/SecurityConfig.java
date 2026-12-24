@@ -52,7 +52,7 @@ public class SecurityConfig {
         cfg.setAllowedOrigins(allowedOrigins);
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cfg.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Correlation-Id", "X-XSRF-TOKEN", "If-Match", "Idempotency-Key"));
-        cfg.setExposedHeaders(List.of("X-Correlation-Id", "ETag"));
+        cfg.setExposedHeaders(List.of("X-Correlation-Id", "ETag", "Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining"));
         cfg.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cfg);
@@ -99,7 +99,7 @@ public class SecurityConfig {
                                     "{\"title\":\"FORBIDDEN\",\"status\":403,\"detail\":\"Insufficient permissions.\"}");
                         }))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/health", "/api/v1/infrastructure/status", "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/spatial/capabilities").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/campaign/missions", "/api/v1/campaign/missions/*").permitAll()
@@ -108,8 +108,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/optimization/**").authenticated()
                         .anyRequest().authenticated())
-                .addFilterBefore(rateLimitingFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(rateLimitingFilter, JwtAuthenticationFilter.class);
 
         return http.build();
     }

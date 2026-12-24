@@ -1,0 +1,21 @@
+spring:
+  flyway:
+    locations: classpath:db/migration
+
+crisisverse:
+  redis:
+    cache:
+      enabled: true
+      host: ${REDIS_CACHE_HOST:localhost}
+      port: ${REDIS_CACHE_PORT:6379}
+      password: ${REDIS_CACHE_PASSWORD:}
+      ssl: false
+      timeout-ms: 1500
+    security:
+      enabled: true
+      host: ${REDIS_SECURITY_HOST:localhost}
+      port: ${REDIS_SECURITY_PORT:6380}
+      password: ${REDIS_SECURITY_PASSWORD:}
+      ssl: false
+      timeout-ms: 1500
+      fail-closed: true

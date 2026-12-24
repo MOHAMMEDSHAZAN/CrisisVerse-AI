@@ -1,6 +1,10 @@
 package com.crisisverse.optimization.service;
 
+import com.crisisverse.cache.CacheKeys;
+import com.crisisverse.cache.CacheService;
 import com.crisisverse.common.ApiException;
+import com.crisisverse.redis.RedisProperties;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.crisisverse.optimization.advisor.OptimizationAdvisorService;
 import com.crisisverse.optimization.allocation.KnapsackSupplyAllocator;
 import com.crisisverse.optimization.allocation.KnapsackSupplyAllocator.SupplyAllocationResult;
@@ -71,11 +75,18 @@ public class OptimizationOrchestrationService {
 
     private final Semaphore concurrencyLimiter;
     private final ConcurrentHashMap<String, Deque<Long>> rateWindows = new ConcurrentHashMap<>();
+    private final CacheService cacheService;
+    private final RedisProperties redisProperties;
 
     public OptimizationOrchestrationService(
-            OptimizationProperties props, OptimizationAdvisorService advisorService) {
+            OptimizationProperties props,
+            OptimizationAdvisorService advisorService,
+            CacheService cacheService,
+            RedisProperties redisProperties) {
         this.props = props;
         this.advisorService = advisorService;
+        this.cacheService = cacheService;
+        this.redisProperties = redisProperties;
         this.concurrencyLimiter = new Semaphore(props.getMaxConcurrentRequests());
     }
 
@@ -336,7 +347,13 @@ public class OptimizationOrchestrationService {
     }
 
     public List<AlgorithmDescriptor> listAlgorithms() {
-        return List.of(
+        String key = CacheKeys.algorithmDescriptors(redisProperties.getKeyPrefix(), ALGO_VERSION);
+        return cacheService.getOrLoad(
+                "algorithms",
+                key,
+                redisProperties.getTtlAlgorithmsSec(),
+                new TypeReference<List<AlgorithmDescriptor>>() {},
+                () -> List.of(
                 new AlgorithmDescriptor("BINARY_MIN_HEAP", "Binary Min-Heap", "DATA_STRUCTURE", "O(log n) push/pop, O(1) peek", "O(n)", "Array-backed binary heap with lazy duplicate support."),
                 new AlgorithmDescriptor("DIJKSTRA", "Dijkstra Shortest Path", "ROUTING", "O((V + E) log V)", "O(V)", "Weighted shortest path with closures, congestion, and hazard penalties."),
                 new AlgorithmDescriptor("ASTAR", "A* Search", "ROUTING", "O((V + E) log V)", "O(V)", "Admissible Euclidean heuristic with automatic zero-heuristic fallback."),
@@ -346,7 +363,7 @@ public class OptimizationOrchestrationService {
                 new AlgorithmDescriptor("DP_KNAPSACK", "0/1 Knapsack DP", "RESOURCE_ALLOCATION", "O(n * W)", "O(n * W)", "Exact indivisible supply package optimization."),
                 new AlgorithmDescriptor("TASK_SCHEDULER", "Priority Queue + Aging", "SCHEDULING", "O(T log T)", "O(T)", "Rule-based educational task prioritization with starvation prevention."),
                 new AlgorithmDescriptor("KAHN_DAG", "Topological Sort & Cycle Detection", "DEPENDENCY_GRAPH", "O(V + E)", "O(V + E)", "Infrastructure dependency ordering and failure propagation."),
-                new AlgorithmDescriptor("KD_TREE_2D", "2D K-D Tree", "SPATIAL_INDEX", "O(log N) avg, O(N) worst", "O(N)", "Planar k-nearest and radius facility search."));
+                new AlgorithmDescriptor("KD_TREE_2D", "2D K-D Tree", "SPATIAL_INDEX", "O(log N) avg, O(N) worst", "O(N)", "Planar k-nearest and radius facility search.")));
     }
 
     private WeightedGraph buildGraph(GraphPayloadDto dto) {

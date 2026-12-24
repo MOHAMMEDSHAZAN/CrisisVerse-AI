@@ -1,12 +1,18 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 6C — PostGIS Geospatial Intelligence & Spatial APIs  
-**Phase Status:** Completed (PASS — Local H2/Frontend & Remote PostGIS Testcontainers CI Verified)  
+**Current Phase:** Phase 6D — Redis Distributed Caching & Atomic Rate Limiting  
+**Phase Status:** Completed (PASS — Local H2/Frontend & Remote Redis Testcontainers CI Verified)  
 **Last Updated:** 2026-12-24  
 
 ---
 
-## 0. Phase 6C Status
+## 0. Phase 6D Status
+- **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/3` (`feature/phase-6d-redis` -> `main`)
+- **GitHub Actions CI (`51640278470`):** `frontend-ci` PASS (`30s`), `backend-ci` PASS (`53s`), `postgres-integration` PASS (`56s`), `postgis-integration` PASS (`48s`), `redis-integration` PASS (`56s` against `redis:7.4-alpine` `7.4.12`)
+- **Redis Cache & Rate Limiting:** Isolated Cache Redis (`allkeys-lru`, single-flight stampede protection, post-commit invalidation, `1.480 ms` median / `2.003 ms` P95 cached reads) and Security Redis (`noeviction`, atomic Lua token bucket across 15 policy groups, `1.109 ms` median / `1.594 ms` P95 latency, fail-closed `503` on outage).
+- **Local Verification:** `36/36` backend H2 tests passed (JaCoCo `72.6%` lines, `54.1%` branches); `45/45` frontend Vitest tests passed (`phase6dRedis.test.ts`), `0` lint/type errors. Local Docker remains unavailable (`9.44 GB` free on `C:`), and `backend/data/crisisverse-dev.mv.db` is preserved untouched.
+
+## 0.1 Phase 6C Status
 - **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/2` (`feature/phase-6c-postgis` -> `main`)
 - **GitHub Actions CI (`51638088588`):** `frontend-ci` PASS (`25s`), `backend-ci` PASS (`47s`), `postgres-integration` PASS (`44s`), `PostGIS Spatial Integration (Testcontainers)` PASS (`39s` against `postgis/postgis:16-3.4-alpine`, `PostGIS 3.4.3`)
 - **PostGIS Verification:** `PostgisIntegrationIT` verified `PostGIS_Full_Version()`, Flyway `V1`–`V5`, `ST_DWithin`, `ST_Distance`, `ST_Intersects` (`zone-flood-1`), GeoJSON `FeatureCollection`, `SpatialGraphAdapter` (`DIJKSTRA` & `ASTAR`), `Index Scan using idx_spatial_facilities_geog`, and `2.240 ms` median / `3.264 ms` P95 latency on 1,000 synthetic facilities.

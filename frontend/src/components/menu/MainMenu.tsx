@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConnectionBadge } from '@/components/common/ConnectionBadge';
+import { InfrastructureStatusSection } from '@/components/common/InfrastructureStatusSection';
 import { useBackendHealth } from '@/hooks/useBackendHealth';
 import { useAppStore } from '@/store/useAppStore';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -477,6 +478,7 @@ export function MainMenu() {
                 AUTO prefers Java backend when signed in & online, falling back to local TypeScript.
               </p>
             </div>
+            <InfrastructureStatusSection />
           </div>
         </ModalShell>
       )}
