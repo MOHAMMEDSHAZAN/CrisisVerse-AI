@@ -50,3 +50,23 @@ jobs:
         with:
           name: jacoco-coverage
           path: backend/target/site/jacoco/
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - name: Verify Docker availability for Testcontainers
+        run: docker --version && docker info --format '{{.ServerVersion}}'
+      - run: chmod +x mvnw
+      - name: Run PostgreSQL Testcontainers Integration Suite
+        env:
+          DOCKER_API_VERSION: '1.44'
+        run: ./mvnw test -Dtest=PostgresIntegrationIT
