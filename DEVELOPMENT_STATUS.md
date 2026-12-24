@@ -1,12 +1,20 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 6B — PostgreSQL Integration & Testcontainers CI  
-**Phase Status:** Completed (PASS — Remote CI PostgreSQL Verified; Local H2 Migration Pending)  
+**Current Phase:** Phase 6C — PostGIS Geospatial Intelligence & Spatial APIs  
+**Phase Status:** In Verification (Local H2 & Frontend Passed; PostGIS CI Pending)  
 **Last Updated:** 2026-12-24  
 
 ---
 
-## 0. Phase 6B & GitHub Publication Status
+## 0. Phase 6C Status
+- **Branch:** `feature/phase-6c-postgis`
+- **PostGIS Migration & Schema:** `backend/src/main/resources/db/postgis/V5__postgis_spatial_schema.sql` (`spatial_datasets`, `spatial_regions`, `spatial_road_nodes`, `spatial_road_segments`, `spatial_facilities`, `spatial_disaster_zones` with `SRID 4326` and 6 `GiST` spatial indexes, isolated to `postgis-test` and `dev-postgis` profiles).
+- **Spatial Module (`com.crisisverse.spatial`):** `SpatialController` (`/api/v1/spatial/**`), `SpatialQueryService` (`ST_DWithin`, `ST_Distance`, `ST_Intersects`, `ST_MakeEnvelope`, `ST_AsGeoJSON`, `ST_IsValid`), `SpatialGraphAdapter` (Dijkstra/A* avoiding disaster-intersecting roads), `SpatialDataSeeder` (`synth-city-v1` synthetic educational dataset), and H2 graceful `503 SPATIAL_UNAVAILABLE` fallback.
+- **Frontend:** `SpatialIntelligenceLabModal.tsx`, `spatialApi.ts`, `phase6cSpatial.test.ts` (42/42 Vitest tests passing, 0 lint/type errors).
+- **Local Backend:** `33/33` H2 tests passed (`.\mvnw.cmd clean verify`).
+- **GitHub Actions CI:** Pending push & `postgis-integration` (`postgis/postgis:16-3.4-alpine` via Testcontainers).
+
+## 0.1 Phase 6B & GitHub Publication Status
 - **GitHub Repository:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI` (`PUBLIC`, `main` branch, tag `v0.5.0`)
 - **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/1` (`feature/phase-6b-postgresql` -> `main`)
 - **GitHub Actions CI (`51635841358`):** `frontend-ci` PASS (26s), `backend-ci` PASS (50s), `postgres-integration` PASS (53s against `postgres:16-alpine` via Testcontainers `1.21.4`)

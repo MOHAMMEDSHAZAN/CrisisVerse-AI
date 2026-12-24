@@ -21,6 +21,7 @@ export type AppModal =
   | 'CLOUD_SAVES'
   | 'CLOUD_REPLAYS'
   | 'CLOUD_TIMELINES'
+  | 'SPATIAL_LAB'
   | null;
 
 interface AppStore {

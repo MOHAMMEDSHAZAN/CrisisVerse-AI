@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 10000
+  flyway:
+    locations: classpath:db/migration,classpath:db/postgis
+  h2:
+    console:
+      enabled: false
+
+crisisverse:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:crisisverse-postgis-test-signing-key-at-least-32-bytes}
