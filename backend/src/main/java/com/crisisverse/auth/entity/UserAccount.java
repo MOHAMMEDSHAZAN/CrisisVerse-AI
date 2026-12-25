@@ -35,6 +35,9 @@ public class UserAccount {
     @Column(nullable = false, length = 20)
     private AccountStatus status;
 
+    @Column(name = "security_version", nullable = false)
+    private long securityVersion = 1L;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -59,6 +62,7 @@ public class UserAccount {
         this.passwordHash = passwordHash;
         this.role = role;
         this.status = status;
+        this.securityVersion = 1L;
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -70,6 +74,7 @@ public class UserAccount {
     public String getPasswordHash() { return passwordHash; }
     public AccountRole getRole() { return role; }
     public AccountStatus getStatus() { return status; }
+    public long getSecurityVersion() { return securityVersion; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 

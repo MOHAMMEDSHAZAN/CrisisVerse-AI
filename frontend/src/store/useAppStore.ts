@@ -22,6 +22,7 @@ export type AppModal =
   | 'CLOUD_REPLAYS'
   | 'CLOUD_TIMELINES'
   | 'SPATIAL_LAB'
+  | 'SECURITY_SESSIONS'
   | null;
 
 interface AppStore {

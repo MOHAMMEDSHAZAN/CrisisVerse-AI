@@ -31,6 +31,8 @@ interface AuthState {
 const authChannel =
   typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('crisisverse_auth') : null;
 
+let authEpoch = 0;
+
 async function withCrossTabRefreshLock<T>(fn: () => Promise<T>): Promise<T> {
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
     return navigator.locks.request('crisisverse_refresh_lock', fn);
@@ -42,7 +44,11 @@ export const useAuthStore = create<AuthState>((set, get) => {
   const applyAuthSuccess = (
     res: { accessToken: string; expiresInSec: number; user: UserAccountView },
     broadcast = true,
+    expectedEpoch?: number,
   ) => {
+    if (expectedEpoch !== undefined && expectedEpoch !== authEpoch) {
+      return;
+    }
     set({
       mode: 'AUTHENTICATED',
       accessToken: res.accessToken,
@@ -59,6 +65,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
   };
 
   const clearPrivateState = (expired = false, broadcast = true) => {
+    authEpoch += 1;
     set({
       mode: 'GUEST',
       accessToken: null,
@@ -95,11 +102,14 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
   if (authChannel) {
     authChannel.onmessage = (ev) => {
-      const msg = ev.data as { type?: string };
+      const msg = ev.data as { type?: string; accountId?: string };
       if (msg?.type === 'AUTH_LOGOUT') {
         clearPrivateState(false, false);
-      } else if (msg?.type === 'AUTH_UPDATED' && get().mode !== 'AUTHENTICATED') {
-        void get().restoreSession();
+      } else if (msg?.type === 'AUTH_UPDATED') {
+        const currentId = get().account?.id;
+        if (get().mode !== 'AUTHENTICATED' || (msg.accountId && msg.accountId !== currentId)) {
+          void get().restoreSession();
+        }
       }
     };
   }
@@ -115,12 +125,13 @@ export const useAuthStore = create<AuthState>((set, get) => {
     error: null,
 
     restoreSession: async () => {
+      const startEpoch = authEpoch;
       set({ isRestoring: true });
       const token = await runSingleFlightRefresh(async () => {
         try {
           const res = await authService.refresh();
-          applyAuthSuccess(res, false);
-          return res.accessToken;
+          applyAuthSuccess(res, false, startEpoch);
+          return startEpoch === authEpoch ? res.accessToken : null;
         } catch {
           return null;
         }

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public class RateLimitPolicyRegistry {
 
     public static final RateLimitPolicy AUTH_REGISTER =
-            new RateLimitPolicy("AUTH_REGISTER", 15, 0.25, 120, true);
+            new RateLimitPolicy("AUTH_REGISTER", 40, 0.67, 120, true);
     public static final RateLimitPolicy AUTH_LOGIN =
             new RateLimitPolicy("AUTH_LOGIN", 30, 0.5, 120, true);
     public static final RateLimitPolicy AUTH_REFRESH =

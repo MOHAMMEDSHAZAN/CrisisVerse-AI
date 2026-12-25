@@ -33,6 +33,41 @@ export interface ChangePasswordPayload {
   newPassword: string;
 }
 
+export interface AuthSessionView {
+  id: string;
+  current: boolean;
+  deviceLabel: string;
+  browserInfo: string;
+  status: 'ACTIVE' | 'REVOKED' | 'EXPIRED' | 'COMPROMISED';
+  createdAt: string;
+  lastActivityAt: string;
+  expiresAt: string;
+  revokedAt?: string | null;
+  revocationReason?: string | null;
+}
+
+export interface SecurityEventView {
+  id: string;
+  sessionId?: string | null;
+  eventType: string;
+  outcome: string;
+  detail?: string | null;
+  correlationId?: string | null;
+  createdAt: string;
+}
+
+export interface RevokeSessionsResponse {
+  revokedCount: number;
+  message: string;
+}
+
+export interface PageResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+}
+
 export const authService = {
   async register(payload: RegisterPayload): Promise<AuthResponse> {
     const res = await apiRequest<AuthResponse>('/auth/register', {
@@ -73,7 +108,7 @@ export const authService = {
         method: 'POST',
         includeCredentials: true,
         requiresCsrf: true,
-        skipAuth: true,
+        skipAuth: false,
         retryOnUnauthorized: false,
       });
     } finally {
@@ -96,5 +131,46 @@ export const authService = {
       retryOnUnauthorized: false,
     });
     clearCachedCsrfToken();
+  },
+
+  async listSessions(page = 0, size = 20): Promise<PageResponse<AuthSessionView>> {
+    const res = await apiRequest<PageResponse<AuthSessionView>>(
+      `/auth/sessions?page=${page}&size=${size}`,
+      { method: 'GET' },
+    );
+    return res.data;
+  },
+
+  async revokeSession(sessionId: string): Promise<void> {
+    await apiRequest<void>(`/auth/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  async revokeOtherSessions(): Promise<RevokeSessionsResponse> {
+    const res = await apiRequest<RevokeSessionsResponse>('/auth/sessions/revoke-others', {
+      method: 'POST',
+    });
+    return res.data;
+  },
+
+  async revokeAllSessions(): Promise<RevokeSessionsResponse> {
+    try {
+      const res = await apiRequest<RevokeSessionsResponse>('/auth/sessions/revoke-all', {
+        method: 'POST',
+        includeCredentials: true,
+      });
+      return res.data;
+    } finally {
+      clearCachedCsrfToken();
+    }
+  },
+
+  async listSecurityEvents(page = 0, size = 15): Promise<PageResponse<SecurityEventView>> {
+    const res = await apiRequest<PageResponse<SecurityEventView>>(
+      `/auth/security-events?page=${page}&size=${size}`,
+      { method: 'GET' },
+    );
+    return res.data;
   },
 };

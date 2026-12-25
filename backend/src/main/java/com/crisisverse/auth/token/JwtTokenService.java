@@ -37,13 +37,16 @@ public class JwtTokenService {
         this.accessExpirationSec = accessExpirationSec;
     }
 
-    public String generateAccessToken(String userId, String username, AccountRole role) {
+    public String generateAccessToken(
+            String userId, String username, AccountRole role, String sessionId, long securityVersion) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .id(UUID.randomUUID().toString())
                 .subject(userId)
                 .claim("username", username)
                 .claim("role", role.name())
+                .claim("sid", sessionId)
+                .claim("securityVersion", securityVersion)
                 .issuer(issuer)
                 .audience()
                 .add(audience)
@@ -63,13 +66,37 @@ public class JwtTokenService {
                 .parseSignedClaims(token)
                 .getPayload();
 
+        String jti = claims.getId();
         String userId = claims.getSubject();
         String username = claims.get("username", String.class);
         String roleStr = claims.get("role", String.class);
-        if (userId == null || username == null || roleStr == null) {
-            throw new IllegalArgumentException("Missing required JWT claims.");
+        String sessionId = claims.get("sid", String.class);
+        Number secVerNum = claims.get("securityVersion", Number.class);
+        Date exp = claims.getExpiration();
+
+        if (jti == null || jti.isBlank()
+                || userId == null || userId.isBlank()
+                || username == null || username.isBlank()
+                || roleStr == null || roleStr.isBlank()
+                || sessionId == null || sessionId.isBlank()
+                || secVerNum == null
+                || exp == null) {
+            throw new IllegalArgumentException("Missing required JWT session or security claims.");
         }
-        return new AuthenticatedPrincipal(userId, username, AccountRole.valueOf(roleStr));
+
+        long securityVersion = secVerNum.longValue();
+        if (securityVersion < 1L) {
+            throw new IllegalArgumentException("Invalid account securityVersion claim.");
+        }
+
+        return new AuthenticatedPrincipal(
+                userId,
+                username,
+                AccountRole.valueOf(roleStr),
+                sessionId,
+                jti,
+                securityVersion,
+                exp.toInstant());
     }
 
     public long getAccessExpirationSec() {
