@@ -69,7 +69,6 @@ class MultiInstanceDistributedAuthIT {
                 .web(WebApplicationType.SERVLET)
                 .profiles("integration-test", "redis-test")
                 .properties(
-                        "server.port=0",
                         "spring.flyway.enabled=" + runFlyway,
                         "spring.datasource.url=" + POSTGRES.getJdbcUrl(),
                         "spring.datasource.username=" + POSTGRES.getUsername(),
@@ -84,7 +83,7 @@ class MultiInstanceDistributedAuthIT {
                         "crisisverse.redis.security.port=" + SECURITY_REDIS.getMappedPort(6379),
                         "crisisverse.redis.security.password=sec_pw_6e",
                         "crisisverse.redis.security.fail-closed=true")
-                .run();
+                .run("--server.port=0");
     }
 
     private int portOf(ConfigurableApplicationContext ctx) {
