@@ -68,22 +68,22 @@ class MultiInstanceDistributedAuthIT {
         return new SpringApplicationBuilder(CrisisverseBackendApplication.class)
                 .web(WebApplicationType.SERVLET)
                 .profiles("integration-test", "redis-test")
-                .properties(
-                        "spring.flyway.enabled=" + runFlyway,
-                        "spring.datasource.url=" + POSTGRES.getJdbcUrl(),
-                        "spring.datasource.username=" + POSTGRES.getUsername(),
-                        "spring.datasource.password=" + POSTGRES.getPassword(),
-                        "crisisverse.security.jwt.secret=" + SHARED_JWT_SECRET,
-                        "crisisverse.redis.cache.enabled=true",
-                        "crisisverse.redis.cache.host=" + CACHE_REDIS.getHost(),
-                        "crisisverse.redis.cache.port=" + CACHE_REDIS.getMappedPort(6379),
-                        "crisisverse.redis.cache.password=cache_pw_6e",
-                        "crisisverse.redis.security.enabled=true",
-                        "crisisverse.redis.security.host=" + SECURITY_REDIS.getHost(),
-                        "crisisverse.redis.security.port=" + SECURITY_REDIS.getMappedPort(6379),
-                        "crisisverse.redis.security.password=sec_pw_6e",
-                        "crisisverse.redis.security.fail-closed=true")
-                .run("--server.port=0");
+                .run(
+                        "--server.port=0",
+                        "--spring.flyway.enabled=" + runFlyway,
+                        "--spring.datasource.url=" + POSTGRES.getJdbcUrl(),
+                        "--spring.datasource.username=" + POSTGRES.getUsername(),
+                        "--spring.datasource.password=" + POSTGRES.getPassword(),
+                        "--crisisverse.security.jwt.secret=" + SHARED_JWT_SECRET,
+                        "--crisisverse.redis.cache.enabled=true",
+                        "--crisisverse.redis.cache.host=" + CACHE_REDIS.getHost(),
+                        "--crisisverse.redis.cache.port=" + CACHE_REDIS.getMappedPort(6379),
+                        "--crisisverse.redis.cache.password=cache_pw_6e",
+                        "--crisisverse.redis.security.enabled=true",
+                        "--crisisverse.redis.security.host=" + SECURITY_REDIS.getHost(),
+                        "--crisisverse.redis.security.port=" + SECURITY_REDIS.getMappedPort(6379),
+                        "--crisisverse.redis.security.password=sec_pw_6e",
+                        "--crisisverse.redis.security.fail-closed=true");
     }
 
     private int portOf(ConfigurableApplicationContext ctx) {
