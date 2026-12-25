@@ -103,6 +103,15 @@ async function main() {
     // 6. Guest Gameplay & 3D Tactical HUD
     await page.getByRole('button', { name: /Start Mission: Operation Rising Waters/i }).click();
     await page.getByText(/Operation Rising Waters/i).first().waitFor({ timeout: 15000 });
+    await page.waitForFunction(
+      () => {
+        const c = document.querySelector('canvas');
+        if (!c) return false;
+        const r = c.getBoundingClientRect();
+        return r.width > 500 && r.height > 300;
+      },
+      { timeout: 15000 },
+    );
     const gameCanvas = await page.locator('canvas').first().boundingBox();
     assert.ok(gameCanvas && gameCanvas.width > 500, '3D digital twin canvas must render in mission');
     results.missionAnd3DGameplay = 'PASS';
