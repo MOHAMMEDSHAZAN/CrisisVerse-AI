@@ -16,27 +16,32 @@ async function main() {
 
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    context.on('page', (p) => {
+      p.on('response', async (res) => {
+        if (res.url().includes('/api/v1/auth/')) {
+          const reqHeaders = await res.request().allHeaders().catch(() => res.request().headers());
+          const resHeaders = await res.allHeaders().catch(() => ({}));
+          const cookieStr = reqHeaders['cookie'] || '';
+          const cookiePairs = cookieStr.split(';').map((c) => c.trim()).filter(Boolean);
+          const cookieNames = cookiePairs.map((c) => c.split('=')[0]);
+          const xsrfEntry = cookiePairs.find((c) => c.startsWith('XSRF-TOKEN='));
+          const xsrfCookieVal = xsrfEntry ? xsrfEntry.slice('XSRF-TOKEN='.length) : null;
+          const xsrfHeaderVal = reqHeaders['x-xsrf-token'] || null;
+          console.log('E2E_AUTH_TRACE:', JSON.stringify({
+            method: res.request().method(),
+            path: new URL(res.url()).pathname,
+            status: res.status(),
+            cookieNames,
+            hasXsrfHeader: Boolean(xsrfHeaderVal),
+            csrfCookieMatchesHeader: Boolean(xsrfCookieVal && xsrfHeaderVal && xsrfCookieVal === xsrfHeaderVal),
+            hasSetCookie: Boolean(resHeaders['set-cookie']),
+          }));
+        }
+      });
+    });
     const page = await context.newPage();
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
-    });
-    page.on('response', async (res) => {
-      if (res.url().includes('/api/v1/auth/')) {
-        const reqHeaders = await res.request().allHeaders().catch(() => res.request().headers());
-        const resHeaders = await res.allHeaders().catch(() => ({}));
-        const cookieNames = (reqHeaders['cookie'] || '')
-          .split(';')
-          .map((c) => c.trim().split('=')[0])
-          .filter(Boolean);
-        console.log('E2E_AUTH_TRACE:', JSON.stringify({
-          method: res.request().method(),
-          path: new URL(res.url()).pathname,
-          status: res.status(),
-          cookieNames,
-          hasXsrfHeader: Boolean(reqHeaders['x-xsrf-token']),
-          hasSetCookie: Boolean(resHeaders['set-cookie']),
-        }));
-      }
     });
 
     // 1. Main menu & 3D WebGL backdrop
