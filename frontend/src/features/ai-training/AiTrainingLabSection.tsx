@@ -75,7 +75,10 @@ export function AiTrainingLabSection() {
           </div>
           <ul className="space-y-1.5 text-[11px] text-slate-300">
             {RL_ALGORITHMS.map((algo) => (
-              <li key={algo.id} className="rounded border border-slate-800/80 bg-slate-950/60 p-1.5">
+              <li
+                key={algo.id}
+                className="rounded border border-slate-800/80 bg-slate-950/60 p-1.5"
+              >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-cyan-300">{algo.name}</span>
                   <span className="font-mono text-[10px] text-amber-300">{algo.status}</span>
