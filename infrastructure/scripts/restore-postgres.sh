@@ -68,13 +68,24 @@ run_psql "postgres" "CREATE DATABASE \"${TARGET_DB}\" OWNER \"${APP_DB_USER}\";"
 run_psql "${TARGET_DB}" "CREATE EXTENSION IF NOT EXISTS postgis;"
 
 if [[ -n "${DOCKER_CONTAINER}" ]]; then
-  timeout "${RESTORE_TIMEOUT_SEC}" docker exec -i -e PGPASSWORD="${PGPASSWORD}" "${DOCKER_CONTAINER}" \
+  LIST_FILE="$(mktemp)"
+  trap 'rm -f "${LIST_FILE}"' EXIT
+  docker exec -i "${DOCKER_CONTAINER}" pg_restore --list < "${DUMP_FILE}" \
+    | grep -vE 'EXTENSION.*postgis|TABLE DATA public spatial_ref_sys' > "${LIST_FILE}"
+  docker cp "${DUMP_FILE}" "${DOCKER_CONTAINER}:/tmp/restore.dump"
+  docker cp "${LIST_FILE}" "${DOCKER_CONTAINER}:/tmp/restore.list"
+  timeout "${RESTORE_TIMEOUT_SEC}" docker exec -e PGPASSWORD="${PGPASSWORD}" "${DOCKER_CONTAINER}" \
     pg_restore -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${TARGET_DB}" \
-    --no-owner --no-privileges --role="${APP_DB_USER}" < "${DUMP_FILE}"
+    --no-owner --no-privileges --role="${APP_DB_USER}" --exit-on-error --use-list=/tmp/restore.list /tmp/restore.dump
+  docker exec "${DOCKER_CONTAINER}" rm -f /tmp/restore.dump /tmp/restore.list
 else
+  LIST_FILE="$(mktemp)"
+  trap 'rm -f "${LIST_FILE}"' EXIT
+  pg_restore --list "${DUMP_FILE}" \
+    | grep -vE 'EXTENSION.*postgis|TABLE DATA public spatial_ref_sys' > "${LIST_FILE}"
   timeout "${RESTORE_TIMEOUT_SEC}" env PGPASSWORD="${PGPASSWORD}" \
     pg_restore -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${TARGET_DB}" \
-    --no-owner --no-privileges --role="${APP_DB_USER}" "${DUMP_FILE}"
+    --no-owner --no-privileges --role="${APP_DB_USER}" --exit-on-error --use-list="${LIST_FILE}" "${DUMP_FILE}"
 fi
 
 # Grant privileges to app user on restored tables/sequences

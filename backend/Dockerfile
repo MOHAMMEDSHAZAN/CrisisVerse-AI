@@ -19,7 +19,8 @@ RUN mvn package -DskipTests -B && \
 # ==============================================================================
 FROM eclipse-temurin:21.0.5_11-jre-alpine AS runtime
 
-RUN apk add --no-cache curl && \
+RUN apk upgrade --no-cache && \
+    apk add --no-cache curl && \
     addgroup -g 1001 -S crisisverse && \
     adduser -u 1001 -S crisisverse -G crisisverse
 
