@@ -96,20 +96,33 @@ async function main() {
   assert.ok(nearby.json.length >= 3);
 
   // Cloud save creation
+  const sampleSavePayload = (tick) =>
+    JSON.stringify({
+      version: 3,
+      savedAtIso: '2026-12-25T06:00:00Z',
+      gameState: {
+        scenarioId: 'operation-rising-waters',
+        scenarioTitle: 'Operation Rising Waters',
+        phase: 'ACTIVE',
+        tickCount: tick,
+        seed: 4201,
+        units: [],
+        hazards: [],
+        shelters: [],
+        metrics: { elapsedSeconds: 15.0 },
+      },
+    });
+
   const saveRes = await req('/api/v1/saves', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({
       saveName: 'Docker Persistence Check',
       slotType: 'MANUAL',
-      missionId: 'M-01',
-      scenarioSeed: 4201,
-      difficulty: 'INTERMEDIATE',
-      gameMode: 'CAMPAIGN',
-      simulationTick: 42,
-      simulationEngineVersion: '4.0.0',
-      saveSchemaVersion: 3,
-      payloadJson: JSON.stringify({ version: 3, tick: 42, seed: 4201 }),
+      slotKey: 'docker-slot-1',
+      engineVersion: '4.0.0',
+      schemaVersion: 3,
+      payloadJson: sampleSavePayload(42),
     }),
   });
   assert.equal(saveRes.status, 201);
@@ -128,8 +141,9 @@ async function main() {
         },
         body: JSON.stringify({
           saveName: `Conc ${n}`,
-          simulationTick: 50 + n,
-          payloadJson: JSON.stringify({ version: 3, tick: 50 + n }),
+          engineVersion: '4.0.0',
+          schemaVersion: 3,
+          payloadJson: sampleSavePayload(50 + n),
         }),
       }),
     ),
