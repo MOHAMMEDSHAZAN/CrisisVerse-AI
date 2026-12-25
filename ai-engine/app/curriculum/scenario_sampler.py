@@ -3,7 +3,12 @@ from dataclasses import dataclass
 import numpy as np
 
 from app.environments.environment_config import SUPPORTED_SCENARIOS
-from app.environments.scenario_generator import EVAL_SEEDS, TRAIN_SEEDS, VALIDATION_SEEDS
+from app.environments.scenario_generator import (
+    EVAL_SEEDS,
+    FINAL_HOLDOUT_SEEDS,
+    TRAIN_SEEDS,
+    VALIDATION_SEEDS,
+)
 
 
 @dataclass(frozen=True)
@@ -21,6 +26,7 @@ class ScenarioSampler:
         "train": TRAIN_SEEDS,
         "val": VALIDATION_SEEDS,
         "eval": EVAL_SEEDS,
+        "holdout": FINAL_HOLDOUT_SEEDS,
     }
 
     def __init__(self, sampler_seed: int = 777) -> None:

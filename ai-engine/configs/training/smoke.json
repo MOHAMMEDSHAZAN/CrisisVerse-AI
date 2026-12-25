@@ -1,0 +1,33 @@
+{
+  "configVersion": "1.0.0",
+  "mode": "smoke",
+  "totalTimesteps": 1024,
+  "nEnvs": 2,
+  "maxSteps": 100,
+  "seed": 1001,
+  "ppo": {
+    "learningRate": 0.0003,
+    "gamma": 0.99,
+    "gaeLambda": 0.95,
+    "nSteps": 256,
+    "batchSize": 128,
+    "nEpochs": 4,
+    "entCoef": 0.01,
+    "vfCoef": 0.5,
+    "clipRange": 0.2,
+    "maxGradNorm": 0.5,
+    "netArch": [128, 128]
+  },
+  "dqn": {
+    "learningRate": 0.0001,
+    "gamma": 0.99,
+    "bufferSize": 2000,
+    "learningStarts": 256,
+    "batchSize": 64,
+    "targetUpdateInterval": 250,
+    "trainFreq": 4,
+    "explorationFraction": 0.4,
+    "explorationFinalEps": 0.05,
+    "netArch": [128, 128]
+  }
+}

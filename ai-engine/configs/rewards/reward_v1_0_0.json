@@ -1,0 +1,14 @@
+{
+  "rewardConfigVersion": "1.0.0",
+  "rescue_per_person": 2.0,
+  "evacuation_per_person": 3.0,
+  "task_completion_bonus": 6.0,
+  "mission_win_bonus": 40.0,
+  "mission_loss_penalty": 40.0,
+  "efficiency_bonus": 1.0,
+  "casualty_penalty_per_person": 8.0,
+  "delay_penalty_per_step": 0.08,
+  "resource_cost_weight": 0.15,
+  "invalid_action_penalty": 2.5,
+  "redundant_action_penalty": 0.5
+}

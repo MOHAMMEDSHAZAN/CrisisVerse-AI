@@ -41,13 +41,14 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
-          cache-dependency-path: ai-engine/requirements.txt
-      - run: pip install -r requirements.txt
+          cache-dependency-path: ai-engine/requirements-train.txt
+      - run: pip install -r requirements-train.txt
       - run: ruff check app tests scripts
       - run: pytest -q
       - run: python scripts/check_environment.py
-      - run: python scripts/run_baselines.py --episodes-per-scenario 2 --output-dir artifacts/rl
-      - run: python scripts/benchmark_environment.py --steps 200 --output artifacts/rl/environment_benchmarks.json
+      - run: python scripts/train_maskable_ppo.py --mode smoke --timesteps 1024 --output-dir artifacts/rl/maskable_ppo
+      - run: python scripts/evaluate_models.py --artifacts-root artifacts/rl --episodes-per-scenario 2
+      - run: python scripts/benchmark_inference.py --checkpoint artifacts/rl/maskable_ppo/checkpoints/final.zip --output artifacts/rl/inference_benchmarks.json
       - name: Upload RL Environment & Baseline Artifacts
         uses: actions/upload-artifact@v4
         if: always()

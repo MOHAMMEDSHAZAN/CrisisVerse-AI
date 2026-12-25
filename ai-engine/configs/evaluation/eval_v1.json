@@ -1,0 +1,16 @@
+{
+  "evaluationVersion": "1.0.0",
+  "curriculumProgression": {
+    "minSuccessRate": 0.8,
+    "minRescueRate": 0.85,
+    "minValEpisodes": 10,
+    "consecutiveWindows": 2,
+    "mixedSamplingProbability": 0.2
+  },
+  "acceptanceCriteria": {
+    "minRescueRate": 0.9,
+    "maxCasualtyRate": 0.1,
+    "minMissionSuccessRate": 0.85,
+    "maxInvalidActionRate": 0.05
+  }
+}

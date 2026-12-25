@@ -1,0 +1,81 @@
+name: CrisisVerse RL Training
+
+on:
+  workflow_dispatch:
+    inputs:
+      algorithm:
+        description: 'RL algorithm to train'
+        required: true
+        default: 'maskable_ppo'
+        type: choice
+        options:
+          - all
+          - maskable_ppo
+          - ppo
+          - dqn
+      training_mode:
+        description: 'Training mode (smoke or pilot)'
+        required: true
+        default: 'pilot'
+        type: choice
+        options:
+          - smoke
+          - pilot
+          - extended
+      timesteps:
+        description: 'Total timesteps (capped at 100000)'
+        required: true
+        default: '25000'
+      seed:
+        description: 'Deterministic training seed'
+        required: true
+        default: '1001'
+
+permissions:
+  contents: read
+
+jobs:
+  rl-cpu-training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ai-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: ai-engine/requirements-train.txt
+      - run: pip install -r requirements-train.txt
+      - name: Validate & Run Bounded CPU Training
+        env:
+          ALGO: ${{ inputs.algorithm }}
+          MODE: ${{ inputs.training_mode }}
+          STEPS_INPUT: ${{ inputs.timesteps }}
+          SEED_INPUT: ${{ inputs.seed }}
+        run: |
+          STEPS=$(python -c "v=int('${STEPS_INPUT}'); print(min(max(v, 512), 100000))")
+          SEED=$(python -c "print(max(1, int('${SEED_INPUT}')))")
+          if [ "$ALGO" = "all" ] || [ "$ALGO" = "maskable_ppo" ]; then
+            python scripts/train_maskable_ppo.py --mode "$MODE" --timesteps "$STEPS" --seed "$SEED" --output-dir artifacts/rl/maskable_ppo
+          fi
+          if [ "$ALGO" = "all" ] || [ "$ALGO" = "ppo" ]; then
+            python scripts/train_ppo.py --mode "$MODE" --timesteps "$STEPS" --seed "$SEED" --output-dir artifacts/rl/ppo
+          fi
+          if [ "$ALGO" = "all" ] || [ "$ALGO" = "dqn" ]; then
+            python scripts/train_dqn.py --mode "$MODE" --timesteps "$STEPS" --seed "$SEED" --output-dir artifacts/rl/dqn
+          fi
+      - name: Evaluate Trained Models vs Baselines & Final Holdout
+        run: python scripts/evaluate_models.py --artifacts-root artifacts/rl --episodes-per-scenario 4
+      - name: Benchmark Inference Latency (MaskablePPO)
+        if: ${{ inputs.algorithm == 'all' || inputs.algorithm == 'maskable_ppo' }}
+        run: python scripts/benchmark_inference.py --checkpoint artifacts/rl/maskable_ppo/checkpoints/final.zip --output artifacts/rl/inference_benchmarks.json
+      - name: Upload Checkpoints, Checksums & Evaluation Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rl-training-artifacts-${{ inputs.algorithm }}-${{ inputs.training_mode }}
+          path: ai-engine/artifacts/rl/
+          retention-days: 14

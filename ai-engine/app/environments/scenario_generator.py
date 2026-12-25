@@ -14,6 +14,7 @@ from app.simulation.state import (
 TRAIN_SEEDS = tuple(range(1000, 1200))
 VALIDATION_SEEDS = tuple(range(2000, 2050))
 EVAL_SEEDS = tuple(range(3000, 3050))
+FINAL_HOLDOUT_SEEDS = tuple(range(4000, 4050))
 
 SCENARIO_METADATA = {
     "operation-rising-waters": {
