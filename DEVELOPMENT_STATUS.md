@@ -1,12 +1,18 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 6D — Redis Distributed Caching & Atomic Rate Limiting  
-**Phase Status:** Completed (PASS — Local H2/Frontend & Remote Redis Testcontainers CI Verified)  
-**Last Updated:** 2026-12-24  
+**Current Phase:** Phase 6E — Distributed Auth, Immediate JWT Revocation & Multi-Instance Security  
+**Phase Status:** Completed (PASS — Local H2/Frontend & 6-Job Remote CI Verified)  
+**Last Updated:** 2026-12-25  
 
 ---
 
-## 0. Phase 6D Status
+## 0. Phase 6E Status
+- **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/4` (`feature/phase-6e-distributed-auth` -> `main`)
+- **GitHub Actions CI (`51737791103`):** All 6 jobs PASSED — `frontend-ci` (`19s`), `backend-ci` (`47s`), `postgres-integration` (`50s`), `postgis-integration` (`38s`), `redis-integration` (`37s`), `distributed-auth-integration` (`1m5s`, `MultiInstanceDistributedAuthIT` on ports `A=45563`, `B=43771`, `225.6 RPS` @ 25 concurrency).
+- **Schema & Security:** Flyway `V6__distributed_auth_sessions.sql` (`auth_sessions`, `revoked_access_tokens`, `auth_security_events`, `user_accounts.security_version`), `DistributedRevocationService` (Security Redis + authoritative DB), `SecurityEventService`, `/api/v1/auth/sessions` APIs, and `SecuritySessionsModal.tsx`.
+- **Local Verification:** `38/38` backend H2 tests passed (JaCoCo `72.0%` lines, `52.3%` branches); `47/47` frontend Vitest tests passed, `0` lint/type errors. Local `backend/data/crisisverse-dev.mv.db` preserved untouched.
+
+## 0.1 Phase 6D Status
 - **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/3` (`feature/phase-6d-redis` -> `main`)
 - **GitHub Actions CI (`51640278470`):** `frontend-ci` PASS (`30s`), `backend-ci` PASS (`53s`), `postgres-integration` PASS (`56s`), `postgis-integration` PASS (`48s`), `redis-integration` PASS (`56s` against `redis:7.4-alpine` `7.4.12`)
 - **Redis Cache & Rate Limiting:** Isolated Cache Redis (`allkeys-lru`, single-flight stampede protection, post-commit invalidation, `1.480 ms` median / `2.003 ms` P95 cached reads) and Security Redis (`noeviction`, atomic Lua token bucket across 15 policy groups, `1.109 ms` median / `1.594 ms` P95 latency, fail-closed `503` on outage).
