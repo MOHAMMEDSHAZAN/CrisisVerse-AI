@@ -1,0 +1,4 @@
+-r requirements.txt
+stable-baselines3==2.6.0
+sb3-contrib==2.6.0
+tensorboard==2.18.0

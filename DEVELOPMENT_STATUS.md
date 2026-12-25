@@ -1,12 +1,17 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 7B — Gymnasium Reinforcement Learning Environment, Reward Engineering & Baseline Evaluation  
-**Phase Status:** Implemented & Verified Locally (Pending PR & 10-Job CI Merge)  
+**Current Phase:** Phase 7C — Deep Reinforcement Learning, Neural Training & Model Evaluation  
+**Phase Status:** Implemented (Pending PR #9 10-Job CI & Bounded CPU Pilot Training)  
 **Last Updated:** 2026-12-25  
 
 ---
 
-## 0C. Phase 7B Progress
+## 0D. Phase 7C Progress
+- **Neural Training Stack (`ai-engine/requirements-train.txt`):** Separated training dependencies (`torch==2.5.1+cpu`, `stable-baselines3==2.4.0`, `sb3-contrib==2.4.0`, `tensorboard==2.18.0`) from lightweight inference dependencies (`requirements.txt`).
+- **Networks & Trainers:** Implemented `CrisisVerseDictExtractor` (`app/networks/feature_encoder.py`) with masked entity padding, `train_ppo` (`ppo_trainer.py`), `train_maskable_ppo` (`maskable_ppo_trainer.py`, primary candidate), and `train_dqn` (`dqn_trainer.py`).
+- **Curriculum, Checkpoints & Registry:** Added validation-gated `CurriculumScheduler`, SHA-256 `CheckpointManager`, versioned `ModelRegistry` (`UNTRAINED`..`APPROVED_FOR_EXPERIMENTAL_USE`), `FINAL_HOLDOUT_SEEDS` (`4000..4049`), and bounded `rl-training.yml` workflow.
+
+## 0C. Phase 7B Progress (Merged `f26d15f`)
 - **Gymnasium Environment (`CrisisVerse-DisasterResponse-v0`):** Implemented `CrisisVerseEnv(gymnasium.Env)` with bounded `Dict` observation space, `Discrete(79)` action space + `action_codec.py`, boolean `action_masks()`, 8-term anti-farming `reward_engine.py`, strict `terminated` vs `truncated` lifecycle, and `SyncVectorEnv` compatibility (`GYMNASIUM_ENV_CHECK_OK`).
 - **Scenarios, Curriculum & Baselines:** Supported all 5 synthetic scenarios (`operation-rising-waters`, `faultline-protocol`, `ember-cascade`, `blackout-protocol`, `chain-reaction`), 5 curriculum difficulty levels (`DifficultySpec`), disjoint `TRAIN_SEEDS`/`VALIDATION_SEEDS`/`EVAL_SEEDS`, `RandomAgent`, `MaskedRandomAgent`, `GreedyRescueAgent`, and `StrategicHeuristicAgent` (`20` episodes/agent tournament).
 - **FastAPI & Frontend Preview:** Added `GET /api/v1/environments` and `GET /api/v1/environments/{environmentId}`, plus `AiTrainingLabSection.tsx` in `AlgorithmLabModal` (`TRAINING ENVIRONMENT READY`).

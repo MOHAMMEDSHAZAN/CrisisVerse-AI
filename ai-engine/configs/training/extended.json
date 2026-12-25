@@ -1,0 +1,33 @@
+{
+  "configVersion": "1.0.0",
+  "mode": "extended",
+  "totalTimesteps": 100000,
+  "nEnvs": 4,
+  "maxSteps": 120,
+  "seed": 1001,
+  "ppo": {
+    "learningRate": 0.0003,
+    "gamma": 0.99,
+    "gaeLambda": 0.95,
+    "nSteps": 256,
+    "batchSize": 128,
+    "nEpochs": 8,
+    "entCoef": 0.01,
+    "vfCoef": 0.5,
+    "clipRange": 0.2,
+    "maxGradNorm": 0.5,
+    "netArch": [128, 128]
+  },
+  "dqn": {
+    "learningRate": 0.0001,
+    "gamma": 0.99,
+    "bufferSize": 20000,
+    "learningStarts": 1000,
+    "batchSize": 64,
+    "targetUpdateInterval": 500,
+    "trainFreq": 4,
+    "explorationFraction": 0.3,
+    "explorationFinalEps": 0.05,
+    "netArch": [128, 128]
+  }
+}
