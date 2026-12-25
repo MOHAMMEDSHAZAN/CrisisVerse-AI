@@ -185,6 +185,43 @@ async function main() {
   assert.equal(nearby.status, 200);
   assert.ok(nearby.json.length >= 3);
 
+  // Phase 7A AI Engine bridge check over internal data_net
+  const aiStatus = await req('/api/v1/ai/status', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.equal(aiStatus.status, 200);
+  assert.equal(aiStatus.json.enabled, true);
+  assert.equal(aiStatus.json.remoteHealthy, true);
+  assert.equal(aiStatus.json.circuitState, 'CLOSED');
+
+  const aiRec = await req('/api/v1/ai/recommend', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      'X-Correlation-Id': 'compose-ai-check-1',
+    },
+    body: JSON.stringify({
+      schemaVersion: '1.0',
+      missionId: 'operation-rising-waters',
+      tick: 12,
+      seed: 4201,
+      units: [{ id: 'u-1', unitType: 'RESCUE_BOAT', status: 'IDLE', x: 10, y: 20, fuelOrEnergy: 0.9 }],
+      hazards: [{ id: 'h-1', disasterType: 'FLOOD', severity: 0.9, x: 25, y: 30, civiliansAtRisk: 45 }],
+      shelters: [{ id: 's-1', availableCapacity: 100, x: 80, y: 90 }],
+      validActionMask: [
+        { actionId: 'a-hold', actionType: 'HOLD', unitId: 'u-1', targetId: 'u-1', permitted: true },
+        { actionId: 'a-disp', actionType: 'DISPATCH_UNIT', unitId: 'u-1', targetId: 'h-1', permitted: true },
+      ],
+    }),
+  });
+  assert.equal(aiRec.status, 200);
+  assert.equal(aiRec.json.source, 'PYTHON_AI_ENGINE', `Unexpected AI response: ${JSON.stringify(aiRec.json)}`);
+  assert.equal(aiRec.json.fallbackUsed, false);
+  assert.equal(aiRec.json.recommendationType, 'HEURISTIC_BASELINE');
+  assert.equal(aiRec.json.isTrainedModel, false);
+  assert.equal(aiRec.json.actionId, 'a-disp');
+
   // Cloud save creation
   const sampleSavePayload = (tick) =>
     JSON.stringify({

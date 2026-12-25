@@ -88,6 +88,37 @@ services:
         limits:
           memory: 192m
 
+  ai-engine:
+    build:
+      context: ./ai-engine
+      dockerfile: Dockerfile
+    image: crisisverse-ai-engine:phase7a
+    restart: unless-stopped
+    environment:
+      AI_ENGINE_ENV: production
+      AI_ENGINE_PORT: 8090
+      AI_LOG_LEVEL: INFO
+      AI_INFERENCE_TIMEOUT_MS: 250
+    networks:
+      - data_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/api/v1/health', timeout=2).read()\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
   backend-a:
     build:
       context: ./backend
@@ -118,6 +149,9 @@ services:
       REDIS_SECURITY_HOST: redis-security
       REDIS_SECURITY_PORT: 6379
       REDIS_SECURITY_PASSWORD: ${REDIS_SECURITY_PASSWORD:?REDIS_SECURITY_PASSWORD is required}
+      AI_ENGINE_ENABLED: "true"
+      AI_ENGINE_URL: http://ai-engine:8090
+      AI_INFERENCE_TIMEOUT_MS: ${AI_INFERENCE_TIMEOUT_MS:-1000}
     networks:
       - gateway_net
       - data_net
@@ -168,6 +202,9 @@ services:
       REDIS_SECURITY_HOST: redis-security
       REDIS_SECURITY_PORT: 6379
       REDIS_SECURITY_PASSWORD: ${REDIS_SECURITY_PASSWORD:?REDIS_SECURITY_PASSWORD is required}
+      AI_ENGINE_ENABLED: "true"
+      AI_ENGINE_URL: http://ai-engine:8090
+      AI_INFERENCE_TIMEOUT_MS: ${AI_INFERENCE_TIMEOUT_MS:-1000}
     networks:
       - gateway_net
       - data_net
