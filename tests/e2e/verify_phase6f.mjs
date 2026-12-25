@@ -20,15 +20,21 @@ async function main() {
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
-    page.on('response', (res) => {
+    page.on('response', async (res) => {
       if (res.url().includes('/api/v1/auth/')) {
-        const reqHeaders = res.request().headers();
+        const reqHeaders = await res.request().allHeaders().catch(() => res.request().headers());
+        const resHeaders = await res.allHeaders().catch(() => ({}));
+        const cookieNames = (reqHeaders['cookie'] || '')
+          .split(';')
+          .map((c) => c.trim().split('=')[0])
+          .filter(Boolean);
         console.log('E2E_AUTH_TRACE:', JSON.stringify({
           method: res.request().method(),
           path: new URL(res.url()).pathname,
           status: res.status(),
-          hasCookieHeader: Boolean(reqHeaders['cookie']),
+          cookieNames,
           hasXsrfHeader: Boolean(reqHeaders['x-xsrf-token']),
+          hasSetCookie: Boolean(resHeaders['set-cookie']),
         }));
       }
     });
