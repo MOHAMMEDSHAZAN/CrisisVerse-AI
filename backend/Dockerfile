@@ -5,6 +5,10 @@
 FROM eclipse-temurin:21.0.5_11-jdk-jammy AS builder
 WORKDIR /build
 
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends unzip && \
+    rm -rf /var/lib/apt/lists/*
+
 # Copy Maven Wrapper & POM first for dependency layer caching
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
