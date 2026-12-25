@@ -2,21 +2,16 @@
 # CrisisVerse AI Backend - Multi-Stage Production Dockerfile
 # ==============================================================================
 
-FROM eclipse-temurin:21.0.5_11-jdk-jammy AS builder
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
 WORKDIR /build
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends unzip && \
-    rm -rf /var/lib/apt/lists/*
-
-# Copy Maven Wrapper & POM first for dependency layer caching
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
+# Copy POM first for dependency layer caching
+COPY pom.xml ./
+RUN mvn dependency:go-offline -B
 
 # Copy application source and package executable JAR (tests run separately in CI)
 COPY src/ src/
-RUN ./mvnw package -DskipTests -B && \
+RUN mvn package -DskipTests -B && \
     cp target/crisisverse-backend-*.jar /build/app.jar
 
 # ==============================================================================
