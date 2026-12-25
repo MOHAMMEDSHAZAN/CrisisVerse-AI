@@ -30,6 +30,22 @@ jobs:
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
 
+  ai-engine-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: ai-engine/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: ruff check app tests
+      - run: pytest -q
+
   backend-ci:
     runs-on: ubuntu-latest
     defaults:
@@ -223,7 +239,7 @@ jobs:
       - name: Run Trivy Container Vulnerability Scans & Generate CycloneDX SBOM
         run: |
           mkdir -p artifacts/sbom
-          for img in crisisverse-backend:phase6f crisisverse-frontend-gateway:phase6f postgis/postgis:16-3.4-alpine redis:7.4.12-alpine; do
+          for img in crisisverse-backend:phase6f crisisverse-frontend-gateway:phase6f crisisverse-ai-engine:phase7a postgis/postgis:16-3.4-alpine redis:7.4.12-alpine; do
             echo "=== TRIVY SCAN: $img ==="
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image --severity CRITICAL,HIGH --no-progress "$img" || true
           done

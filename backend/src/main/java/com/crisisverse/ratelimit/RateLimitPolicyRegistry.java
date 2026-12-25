@@ -40,6 +40,8 @@ public class RateLimitPolicyRegistry {
             new RateLimitPolicy("REPLAY_UPLOAD", 30, 0.5, 120, false);
     public static final RateLimitPolicy TIMELINE_UPLOAD =
             new RateLimitPolicy("TIMELINE_UPLOAD", 45, 0.75, 120, false);
+    public static final RateLimitPolicy AI_RECOMMEND =
+            new RateLimitPolicy("AI_RECOMMEND", 90, 1.5, 120, false);
 
     public static final RateLimitPolicy API_GENERAL =
             new RateLimitPolicy("API_GENERAL", 240, 4.0, 120, false);
@@ -62,6 +64,7 @@ public class RateLimitPolicyRegistry {
             if ("/api/v1/saves".equals(uri)) return SAVE_UPLOAD;
             if ("/api/v1/replays".equals(uri)) return REPLAY_UPLOAD;
             if ("/api/v1/timelines".equals(uri)) return TIMELINE_UPLOAD;
+            if ("/api/v1/ai/recommend".equals(uri)) return AI_RECOMMEND;
         }
         if ("PUT".equalsIgnoreCase(method) && uri.startsWith("/api/v1/saves/")) {
             return SAVE_UPLOAD;

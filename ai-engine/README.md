@@ -1,14 +1,20 @@
-# CrisisVerse AI — AI & Optimization Engine
+# CrisisVerse AI — Python FastAPI AI Engine (Phase 7A)
 
-**Stack:** Python 3.11+, FastAPI, PyTorch, NumPy/SciPy, Pytest
+**Stack:** Python 3.12+, FastAPI, Uvicorn, Pydantic v2, NumPy, CPU-only PyTorch, Ruff, Pytest, HTTPX
 
-## Status
-Phase 1: Directory and architectural boundary prepared. Python virtual environment and FastAPI/PyTorch dependencies will be installed in Phase 4.
+## Important Scope Notice
+Phase 7A provides the **service foundation, contracts, action-space masking, CPU PyTorch smoke verification, and deterministic heuristic baseline agent** (`recommendationType: "HEURISTIC_BASELINE"`, `isTrainedModel: false`). Trained reinforcement learning models are deferred to future phases.
 
-## Planned Structure
-- `app/`
-  - `main.py` — FastAPI entrypoint and health/inference endpoints
-  - `models/` — PyTorch neural network models (risk forecasting, evacuation routing, resource allocation)
-  - `optimization/` — Multi-objective optimization solvers (VRP, shelter assignment, triage)
-  - `schemas/` — Pydantic request/response contracts aligned with `simulation-engine`
-- `tests/` — Pytest unit and model validation suites
+## Endpoints
+- `GET /api/v1/health`
+- `GET /api/v1/readiness`
+- `GET /api/v1/models`
+- `POST /api/v1/observations/validate`
+- `POST /api/v1/actions/recommend`
+
+## Local Testing
+```bash
+cd ai-engine
+ruff check app tests
+pytest -q
+```

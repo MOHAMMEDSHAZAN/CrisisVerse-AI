@@ -44,3 +44,9 @@ crisisverse:
       same-site: ${COOKIE_SAMESITE:Lax}
     cors:
       allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  ai:
+    enabled: ${AI_ENGINE_ENABLED:false}
+    base-url: ${AI_ENGINE_URL:http://localhost:8090}
+    timeout-ms: ${AI_INFERENCE_TIMEOUT_MS:250}
+    failure-threshold: ${AI_CIRCUIT_FAILURE_THRESHOLD:3}
+    open-cooldown-ms: ${AI_CIRCUIT_COOLDOWN_MS:15000}

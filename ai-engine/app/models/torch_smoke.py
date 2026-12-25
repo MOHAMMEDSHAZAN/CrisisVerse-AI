@@ -1,0 +1,12 @@
+import torch
+import torch.nn as nn
+
+
+def verify_torch_cpu_smoke() -> bool:
+    """Verify CPU-only PyTorch tensor and linear layer execution."""
+    torch.manual_seed(42)
+    layer = nn.Linear(4, 2)
+    sample = torch.tensor([[0.5, 0.8, 0.2, 1.0]], dtype=torch.float32)
+    with torch.no_grad():
+        out = layer(sample)
+    return out.shape == (1, 2) and torch.isfinite(out).all().item()
