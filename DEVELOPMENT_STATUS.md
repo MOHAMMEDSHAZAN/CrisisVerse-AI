@@ -1,12 +1,19 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 6E — Distributed Auth, Immediate JWT Revocation & Multi-Instance Security  
-**Phase Status:** Completed (PASS — Local H2/Frontend & 6-Job Remote CI Verified)  
+**Current Phase:** Phase 6F — Full-Stack Docker Containerization, Reverse Proxy, Multi-Instance Deployment & Container Security  
+**Phase Status:** Completed (PASS — Local H2/Frontend & 7-Job Remote CI Verified)  
 **Last Updated:** 2026-12-25  
 
 ---
 
-## 0. Phase 6E Status
+## 0. Phase 6F Status
+- **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/5` (`feature/phase-6f-docker` -> `main`)
+- **GitHub Actions CI (`51754438948`):** All **7 jobs PASSED** — `frontend-ci` (`31s`), `backend-ci` (`51s`), `postgres-integration` (`39s`), `PostGIS Spatial Integration (Testcontainers)` (`45s`), `Redis Cache & Rate Limiter Integration (Testcontainers)` (`44s`), `Distributed Multi-Instance Auth Integration (PostgreSQL + Redis)` (`54s`), and `Full-Stack Docker Compose, E2E & Trivy Security Scan` (`6m5s`, Docker `29.4.2`, Compose `v5.1.3`).
+- **Docker & Multi-Instance Stack:** 6-service `compose.yaml` (`frontend-gateway` `74.4 MB` non-root `nginxinc/nginx-unprivileged:1.27.3-alpine`, `backend-a` & `backend-b` `544 MB` non-root `eclipse-temurin:21.0.5_11-jre-jammy`, `postgres-postgis` `postgis/postgis:16-3.4-alpine`, `redis-cache` & `redis-security` `redis:7.4.12-alpine`) with isolated `gateway_net` / `data_net`, `read_only` rootfs, and Nginx `/actuator/*` `403` block.
+- **E2E, Persistence & Recovery:** `verify_compose_stack.mjs` (`CookieJar`, CSRF negative/positive tests, refresh rotation, logout revocation, PostGIS nearby, concurrent `ETag`, Nginx LB/failover, container restart persistence, Redis cache fallback & security Redis `503` fail-closed) + `verify_phase6f.mjs` (`6/6 PASS`, `3` expected auth console errors) + Trivy `0.57.1` container scans.
+- **Local Verification:** `39/39` backend H2 tests passed (including `Phase6fCsrfRegressionTests`; JaCoCo `72.4%` lines, `53.4%` branches); `47/47` frontend Vitest tests passed, `0` lint/type errors. Local Docker was **not** installed/executed; `backend/data/crisisverse-dev.mv.db` (`311,296` bytes) preserved untouched.
+
+## 0.05 Phase 6E Status
 - **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/4` (`feature/phase-6e-distributed-auth` -> `main`)
 - **GitHub Actions CI (`51737791103`):** All 6 jobs PASSED — `frontend-ci` (`19s`), `backend-ci` (`47s`), `postgres-integration` (`50s`), `postgis-integration` (`38s`), `redis-integration` (`37s`), `distributed-auth-integration` (`1m5s`, `MultiInstanceDistributedAuthIT` on ports `A=45563`, `B=43771`, `225.6 RPS` @ 25 concurrency).
 - **Schema & Security:** Flyway `V6__distributed_auth_sessions.sql` (`auth_sessions`, `revoked_access_tokens`, `auth_security_events`, `user_accounts.security_version`), `DistributedRevocationService` (Security Redis + authoritative DB), `SecurityEventService`, `/api/v1/auth/sessions` APIs, and `SecuritySessionsModal.tsx`.
