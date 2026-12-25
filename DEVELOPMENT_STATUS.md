@@ -1,13 +1,17 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 6G — Infrastructure Finalization, Database Backup & Recovery, Security Audit & Stable Release (Substage 6G.1 in progress)  
-**Phase Status:** In Progress (`feature/phase-6g-infrastructure-finalization`)  
+**Current Phase:** Phase 6G — Infrastructure Finalization, Database Backup & Recovery, Security Audit & Stable Release  
+**Phase Status:** Substages 6G.1–6G.5 Complete (Pending final 9-job CI pass, PR #6 merge, and `v0.6.0` tag)  
 **Last Updated:** 2026-12-25  
 
 ---
 
 ## 0A. Phase 6G Progress
-- **6G.1 (Audit & PostgreSQL DR):** Created [INFRASTRUCTURE_FINAL_AUDIT.md](file:///c:/Users/moham/OneDrive/Desktop/Game/docs/INFRASTRUCTURE_FINAL_AUDIT.md), `infrastructure/scripts/{backup-postgres.sh,verify-backup.sh,restore-postgres.sh}`, `tests/e2e/verify_phase6g_dr.mjs`, and `infrastructure-recovery` CI job; verifying in GitHub Actions.
+- **6G.1 (Audit & PostgreSQL DR):** Created [INFRASTRUCTURE_FINAL_AUDIT.md](file:///c:/Users/moham/OneDrive/Desktop/Game/docs/INFRASTRUCTURE_FINAL_AUDIT.md), `infrastructure/scripts/{backup-postgres.sh,verify-backup.sh,restore-postgres.sh}`, and `verify_phase6g_dr.mjs`. Verified `88,491 B` backup (`326 ms`), `1,361 ms` restore, `15.81 s` total recovery, `23/23` table counts, SHA-256 checksums, PostGIS `SRID 4326`, and `--revoke-sessions` policy (`51779413600`).
+- **6G.2 (Security & SBOM):** Audited `apiClient.ts` CSRF 403 retry (`phase6gSecurityRegression.test.ts` `3/3 PASS`), verified `0` npm prod CVEs, `0` tracked secrets, CycloneDX SBOM generation, and `0` OS HIGH/CRITICAL CVEs on `crisisverse-backend:phase6f` after Alpine upgrade (`457 MB`, down from `544 MB`).
+- **6G.3 (Resilience, Concurrency & E2E):** Verified all 7 controlled failure scenarios + 3 multi-container concurrency races (`verify_phase6g_recovery.mjs`, `0` 5xx); expanded Playwright suite (`verify_phase6g.mjs`).
+- **6G.4 (Combined Coverage & Load):** Merged 5 JaCoCo `.exec` suites (`combined-backend-coverage`) to **`84.9%` lines (`4064/4787`)** and **`61.7%` branches (`1103/1789`)**; ran 1-vs-2 backend load benchmark (`1..50` concurrency, `0` 5xx).
+- **6G.5 (Docs & Phase 7 Contract):** Published all Phase 6G operational/audit/load/interview docs and [PHASE7_AI_INTEGRATION_CONTRACT.md](file:///c:/Users/moham/OneDrive/Desktop/Game/docs/PHASE7_AI_INTEGRATION_CONTRACT.md).
 
 ## 0. Phase 6F Status
 - **Pull Request:** `https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/pull/5` (`feature/phase-6f-docker` -> `main`)

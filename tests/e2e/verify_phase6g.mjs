@@ -20,7 +20,7 @@ async function loginViaUi(page, username, displayName, password) {
   await page.getByRole('button', { name: /Sign In \/ Register/i }).click();
   await page.getByLabel(/Username or Email/i).fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: /^Sign In$/i }).click();
+  await page.locator('form').getByRole('button', { name: 'Sign In' }).click();
   await page.getByRole('button', { name: new RegExp(displayName, 'i') }).waitFor({ timeout: 12000 });
 }
 
