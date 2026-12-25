@@ -67,10 +67,11 @@ class MultiInstanceDistributedAuthIT {
     private ConfigurableApplicationContext startInstance(boolean runFlyway) {
         return new SpringApplicationBuilder(CrisisverseBackendApplication.class)
                 .web(WebApplicationType.SERVLET)
-                .profiles("integration-test", "redis-test")
                 .run(
+                        "--spring.profiles.active=integration-test,redis-test",
                         "--server.port=0",
                         "--spring.flyway.enabled=" + runFlyway,
+                        "--spring.datasource.driver-class-name=org.postgresql.Driver",
                         "--spring.datasource.url=" + POSTGRES.getJdbcUrl(),
                         "--spring.datasource.username=" + POSTGRES.getUsername(),
                         "--spring.datasource.password=" + POSTGRES.getPassword(),
