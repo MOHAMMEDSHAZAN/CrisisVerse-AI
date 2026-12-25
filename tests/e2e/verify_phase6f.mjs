@@ -93,7 +93,7 @@ async function main() {
 
     // 5. Cross-tab logout verification
     const tab2 = await context.newPage();
-    await tab2.goto(BASE, { waitUntil: 'networkidle' });
+    await tab2.goto(BASE, { waitUntil: 'domcontentloaded' });
     await tab2.getByRole('button', { name: /E2E Commander/i }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: /Logout/i }).click();
     await tab2.getByRole('button', { name: /Sign In \/ Register/i }).waitFor({ timeout: 10000 });
