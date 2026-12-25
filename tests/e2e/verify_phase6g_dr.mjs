@@ -327,14 +327,14 @@ async function main() {
   const restartStart = performance.now();
   execSync('docker rm -f dr-restored-backend 2>/dev/null || true', { stdio: 'ignore' });
   execSync(
-    `docker run -d --name dr-restored-backend --network crisisverse-ai_data_net -p 18080:8080 ` +
+    `docker run -d --name dr-restored-backend --network crisisverse-ai_gateway_net -p 18080:8080 ` +
     `-e SPRING_PROFILES_ACTIVE=docker -e SPRING_FLYWAY_ENABLED=true ` +
     `-e DB_URL=jdbc:postgresql://postgres-postgis:5432/crisisverse_restored ` +
     `-e DB_USERNAME=${env.APP_DB_USER} -e DB_PASSWORD=${env.APP_DB_PASSWORD} ` +
     `-e JWT_SECRET=${env.JWT_SECRET} ` +
     `-e REDIS_CACHE_HOST=redis-cache -e REDIS_CACHE_PASSWORD=${env.REDIS_CACHE_PASSWORD} ` +
     `-e REDIS_SECURITY_HOST=redis-security -e REDIS_SECURITY_PASSWORD=${env.REDIS_SECURITY_PASSWORD} ` +
-    `crisisverse-backend:phase6f`,
+    `crisisverse-backend:phase6f && docker network connect crisisverse-ai_data_net dr-restored-backend`,
     { encoding: 'utf8' },
   );
 

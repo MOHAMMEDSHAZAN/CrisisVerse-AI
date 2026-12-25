@@ -50,6 +50,12 @@ jobs:
         with:
           name: jacoco-coverage
           path: backend/target/site/jacoco/
+      - name: Upload H2 JaCoCo Exec
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-exec-h2
+          path: backend/target/jacoco.exec
 
   postgres-integration:
     runs-on: ubuntu-latest
@@ -70,6 +76,12 @@ jobs:
         env:
           DOCKER_API_VERSION: '1.44'
         run: ./mvnw test -Dtest=PostgresIntegrationIT
+      - name: Upload Postgres JaCoCo Exec
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-exec-postgres
+          path: backend/target/jacoco.exec
 
   postgis-integration:
     name: PostGIS Spatial Integration (Testcontainers)
@@ -89,6 +101,12 @@ jobs:
         env:
           DOCKER_API_VERSION: '1.44'
         run: ./mvnw test -Dtest=PostgisIntegrationIT
+      - name: Upload PostGIS JaCoCo Exec
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-exec-postgis
+          path: backend/target/jacoco.exec
 
   redis-integration:
     name: Redis Cache & Rate Limiter Integration (Testcontainers)
@@ -108,6 +126,12 @@ jobs:
         env:
           DOCKER_API_VERSION: '1.44'
         run: ./mvnw test -Dtest=RedisCacheIntegrationIT,RedisRateLimiterIntegrationIT
+      - name: Upload Redis JaCoCo Exec
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-exec-redis
+          path: backend/target/jacoco.exec
 
   distributed-auth-integration:
     name: Distributed Multi-Instance Auth Integration (PostgreSQL + Redis)
@@ -134,6 +158,12 @@ jobs:
         with:
           name: distributed-auth-jacoco-report
           path: backend/target/site/jacoco
+      - name: Upload Distributed Auth JaCoCo Exec
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-exec-dist-auth
+          path: backend/target/jacoco.exec
 
   docker-compose-integration:
     name: Full-Stack Docker Compose, E2E & Trivy Security Scan
@@ -189,12 +219,16 @@ jobs:
           npm install --no-save playwright
           npx playwright install chromium
           node tests/e2e/verify_phase6f.mjs
-      - name: Run Trivy Container Vulnerability Scans
+          node tests/e2e/verify_phase6g.mjs
+      - name: Run Trivy Container Vulnerability Scans & Generate CycloneDX SBOM
         run: |
+          mkdir -p artifacts/sbom
           for img in crisisverse-backend:phase6f crisisverse-frontend-gateway:phase6f postgis/postgis:16-3.4-alpine redis:7.4.12-alpine; do
             echo "=== TRIVY SCAN: $img ==="
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image --severity CRITICAL,HIGH --no-progress "$img" || true
           done
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image --format cyclonedx --no-progress crisisverse-backend:phase6f > artifacts/sbom/backend-cyclonedx.json || true
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image --format cyclonedx --no-progress crisisverse-frontend-gateway:phase6f > artifacts/sbom/frontend-cyclonedx.json || true
       - name: Upload Phase 6F Benchmarks & Screenshots
         uses: actions/upload-artifact@v4
         if: always()
@@ -244,6 +278,8 @@ jobs:
         run: node tests/e2e/verify_phase6g_dr.mjs
       - name: Run Infrastructure Resilience & Concurrency Suite
         run: node tests/e2e/verify_phase6g_recovery.mjs
+      - name: Run 1-vs-2 Backend Load & Concurrency Benchmark (up to 50 VUs)
+        run: node tests/e2e/verify_phase6g_load.mjs
       - name: Upload Phase 6G DR & Recovery Artifacts
         uses: actions/upload-artifact@v4
         if: always()
@@ -259,3 +295,50 @@ jobs:
           docker rm -f dr-restored-backend 2>/dev/null || true
           docker compose --env-file .env.ci down -v
           rm -rf .env.ci artifacts/dr-backups
+
+  combined-backend-coverage:
+    name: Combined Backend JaCoCo Coverage
+    runs-on: ubuntu-latest
+    needs: [backend-ci, postgres-integration, postgis-integration, redis-integration, distributed-auth-integration]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - name: Download All JaCoCo Execution Data
+        uses: actions/download-artifact@v4
+        with:
+          path: backend/target/jacoco-execs
+      - name: Compile & Merge JaCoCo Execution Data
+        working-directory: backend
+        run: |
+          chmod +x mvnw
+          ./mvnw compile -B -q
+          mkdir -p target/jacoco-merged
+          python3 - <<'PY'
+          import glob, shutil
+          execs = glob.glob('target/jacoco-execs/**/*.exec', recursive=True)
+          print('Found exec files:', execs)
+          for i, p in enumerate(execs):
+              shutil.copy(p, f'target/jacoco-merged/part_{i}.exec')
+          PY
+          ./mvnw dependency:copy -Dartifact=org.jacoco:org.jacoco.cli:0.8.12:jar:nodeps -DoutputDirectory=target/jacoco-merged -B -q
+          java -jar target/jacoco-merged/org.jacoco.cli-0.8.12-nodeps.jar merge target/jacoco-merged/part_*.exec --destfile target/jacoco.exec
+          ./mvnw jacoco:report -B -q
+          python3 - <<'PY'
+          import csv
+          rows = list(csv.DictReader(open('target/site/jacoco/jacoco.csv')))
+          lc = sum(int(x['LINE_COVERED']) for x in rows)
+          lm = sum(int(x['LINE_MISSED']) for x in rows)
+          bc = sum(int(x['BRANCH_COVERED']) for x in rows)
+          bm = sum(int(x['BRANCH_MISSED']) for x in rows)
+          print(f'COMBINED_JACOCO_LINES={lc}/{lc+lm} ({100*lc/(lc+lm):.1f}%)')
+          print(f'COMBINED_JACOCO_BRANCHES={bc}/{bc+bm} ({100*bc/(bc+bm):.1f}%)')
+          PY
+      - name: Upload Combined JaCoCo Coverage Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-jacoco-coverage
+          path: backend/target/site/jacoco/
