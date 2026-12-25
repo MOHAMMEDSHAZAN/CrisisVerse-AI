@@ -1,12 +1,18 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 7A — Python FastAPI AI Engine Foundation & Java AI Bridge  
-**Phase Status:** Phase 6G Merged (`v0.6.0`); Phase 7A Implemented (Pending CI Verification)  
+**Current Phase:** Phase 7B — Gymnasium Reinforcement Learning Environment, Reward Engineering & Baseline Evaluation  
+**Phase Status:** Implemented & Verified Locally (Pending PR & 10-Job CI Merge)  
 **Last Updated:** 2026-12-25  
 
 ---
 
-## 0B. Phase 7A Progress
+## 0C. Phase 7B Progress
+- **Gymnasium Environment (`CrisisVerse-DisasterResponse-v0`):** Implemented `CrisisVerseEnv(gymnasium.Env)` with bounded `Dict` observation space, `Discrete(79)` action space + `action_codec.py`, boolean `action_masks()`, 8-term anti-farming `reward_engine.py`, strict `terminated` vs `truncated` lifecycle, and `SyncVectorEnv` compatibility (`GYMNASIUM_ENV_CHECK_OK`).
+- **Scenarios, Curriculum & Baselines:** Supported all 5 synthetic scenarios (`operation-rising-waters`, `faultline-protocol`, `ember-cascade`, `blackout-protocol`, `chain-reaction`), 5 curriculum difficulty levels (`DifficultySpec`), disjoint `TRAIN_SEEDS`/`VALIDATION_SEEDS`/`EVAL_SEEDS`, `RandomAgent`, `MaskedRandomAgent`, `GreedyRescueAgent`, and `StrategicHeuristicAgent` (`20` episodes/agent tournament).
+- **FastAPI & Frontend Preview:** Added `GET /api/v1/environments` and `GET /api/v1/environments/{environmentId}`, plus `AiTrainingLabSection.tsx` in `AlgorithmLabModal` (`TRAINING ENVIRONMENT READY`).
+- **CI & Concurrency Hardening:** Added retry resilience to `backend/Dockerfile` for Maven Central `429` protection and documented transactional safety of `DataIntegrityViolationException` -> `409 Conflict`.
+
+## 0B. Phase 7A Progress (Merged `939aa4c`)
 - **Python FastAPI AI Engine (`ai-engine/`):** Implemented `GET /api/v1/health`, `GET /api/v1/readiness`, `GET /api/v1/models`, `POST /api/v1/observations/validate`, and `POST /api/v1/actions/recommend` with Pydantic v2 schema validation (`ObservationStateV1`), NumPy feature extraction (`FeatureExtractor`), action masking (`ActionMasker`), deterministic heuristic baseline (`HeuristicUrgencyAgent`, explicitly `recommendationType="HEURISTIC_BASELINE"`, `isTrainedModel=false`), CPU-only PyTorch compatibility smoke check (`torch_smoke.py`), JSON structured logging with `X-Correlation-Id`, `pyproject.toml`, `requirements.txt`, `Dockerfile` (`python:3.12-slim`, non-root `1001:1001`), `.env.example`, and `tests/test_ai_engine.py`.
 - **Java Spring Boot AI Bridge (`com.crisisverse.ai`):** Added `AiEngineProperties`, `AiBridgeDtos`, `AiEngineClientService` (bounded `250 ms` `HttpClient` timeout, `CLOSED`/`OPEN`/`HALF_OPEN` circuit breaker, `X-Correlation-Id` propagation, and deterministic Java heuristic fallback), `AiAdvisorController` (`/api/v1/ai/status`, `/api/v1/ai/recommend`), `AI_RECOMMEND` rate-limit policy, and `AiEngineClientTests` (`3/3 PASS`, **42/42** total backend H2 tests passing).
 - **Docker Compose & CI:** Added `ai-engine` service to `compose.yaml` on internal `data_net` only (no host port exposure, `read_only: true`, `no-new-privileges:true`, `cap_drop: ALL`), added `ai-engine-ci` (`ruff` + `pytest` on Python 3.12) and Trivy image scan to `.github/workflows/ci.yml`, and added `/api/v1/ai/status` + `/api/v1/ai/recommend` verification to `tests/e2e/verify_compose_stack.mjs`.

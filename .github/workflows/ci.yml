@@ -43,8 +43,17 @@ jobs:
           cache: 'pip'
           cache-dependency-path: ai-engine/requirements.txt
       - run: pip install -r requirements.txt
-      - run: ruff check app tests
+      - run: ruff check app tests scripts
       - run: pytest -q
+      - run: python scripts/check_environment.py
+      - run: python scripts/run_baselines.py --episodes-per-scenario 2 --output-dir artifacts/rl
+      - run: python scripts/benchmark_environment.py --steps 200 --output artifacts/rl/environment_benchmarks.json
+      - name: Upload RL Environment & Baseline Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rl-environment-artifacts
+          path: ai-engine/artifacts/rl/
 
   backend-ci:
     runs-on: ubuntu-latest

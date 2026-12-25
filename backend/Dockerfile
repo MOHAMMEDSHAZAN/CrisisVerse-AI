@@ -7,7 +7,11 @@ WORKDIR /build
 
 # Copy POM first for dependency layer caching
 COPY pom.xml ./
-RUN mvn dependency:go-offline -B
+RUN for attempt in 1 2 3; do \
+      mvn dependency:go-offline -B -Dmaven.wagon.http.retryHandler.count=5 && break; \
+      echo "Maven go-offline attempt $attempt failed; retrying in 10s..."; \
+      sleep 10; \
+    done
 
 # Copy application source and package executable JAR (tests run separately in CI)
 COPY src/ src/
