@@ -50,19 +50,17 @@ async function main() {
     results.securitySessionsModal = 'PASS';
     await page.screenshot({ path: 'artifacts/screenshots/phase6f_security_sessions.png' });
     await page.getByLabel('Close Security & Sessions').click();
-    await page.getByLabel('Close player dashboard').click();
+    const closeDashboard = page.getByLabel('Close player dashboard');
+    if (await closeDashboard.isVisible().catch(() => false)) {
+      await closeDashboard.click();
+    }
 
     // 4. Spatial Intelligence Lab (Real PostGIS via Gateway)
     await page.getByRole('button', { name: /Spatial Intelligence Lab/i }).click();
     await page.getByText(/POSTGIS/i).first().waitFor({ timeout: 10000 });
     results.spatialIntelligenceLab = 'PASS';
     await page.screenshot({ path: 'artifacts/screenshots/phase6f_spatial_lab.png' });
-    await page.locator('button').filter({ has: page.locator('svg') }).first().click().catch(() => {});
-    // Close modal if still open via Escape or header close button
-    const closeSpatial = page.getByRole('button', { name: /Close/i });
-    if ((await closeSpatial.count()) > 0) {
-      await closeSpatial.first().click();
-    }
+    await page.getByLabel('Close spatial lab').click();
 
     // 5. Cross-tab logout verification
     const tab2 = await context.newPage();
