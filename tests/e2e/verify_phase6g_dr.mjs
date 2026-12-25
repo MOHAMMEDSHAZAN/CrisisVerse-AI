@@ -181,9 +181,26 @@ async function main() {
     missionTitle: 'Operation Rising Waters',
     seed: 4201,
     engineVersion: '4.0.0',
-    totalTicks: 80,
-    durationSeconds: 20,
-    commands: [{ id: 'cmd-1', tick: 4, type: 'DISPATCH', payload: {} }],
+    initialSnapshot: {
+      id: 'snap-0',
+      label: 'Initial',
+      tick: 0,
+      timestampSec: 0,
+      prngState: 987654321,
+      checksum: '0000beef',
+      commandLogLength: 0,
+      state: { scenarioId: 'operation-rising-waters', tickCount: 0 },
+    },
+    commands: [{
+      id: 'cmd-1',
+      tick: 10,
+      timestampSec: 2.5,
+      type: 'DISPATCH_UNIT',
+      payload: { unitId: 'amb-1' },
+      actorId: 'human-player',
+      executionOrder: 1,
+      valid: true,
+    }],
     checkpoints: [{
       id: 'snap-1',
       label: 'T+10.0s (Tick 40)',
@@ -195,7 +212,8 @@ async function main() {
       isManual: true,
       state: { scenarioId: 'operation-rising-waters', tickCount: 40, metrics: { elapsedSeconds: 10 } },
     }],
-    outcome: { success: true, score: 4200 },
+    finalMetrics: { elapsedSeconds: 120, civiliansRescued: 12 },
+    createdAtIso: '2026-12-25T10:00:00.000Z',
   });
   const replayRes = await req(BASE, '/api/v1/replays', {
     method: 'POST',
@@ -221,7 +239,22 @@ async function main() {
       parentCheckpointId: checkpointId,
       schemaVersion: 4,
       engineVersion: '4.0.0',
-      payloadJson: JSON.stringify({ branchTick: 40, commands: [] }),
+      payloadJson: JSON.stringify({
+        id: 'branch-dr-1',
+        branchTick: 40,
+        seed: 4201,
+        commands: [{
+          id: 'cmd-alt-1',
+          tick: 40,
+          timestampSec: 10,
+          type: 'DISPATCH_UNIT',
+          payload: { unitId: 'res-1' },
+          actorId: 'human-player',
+          executionOrder: 1,
+          valid: true,
+        }],
+        checkpoints: [],
+      }),
     }),
   });
   assert.equal(tlRes.status, 201);
