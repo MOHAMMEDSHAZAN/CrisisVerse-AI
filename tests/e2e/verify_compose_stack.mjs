@@ -198,14 +198,19 @@ async function main() {
 
   // Logout -> verify durable revocation persists across Redis flush
   const csrfRes = await req('/api/v1/auth/csrf');
+  const setCookies = csrfRes.headers.getSetCookie ? csrfRes.headers.getSetCookie() : [csrfRes.headers.get('set-cookie') || ''];
+  const xsrfPair = setCookies.map((c) => c.split(';')[0]).find((c) => c.startsWith('XSRF-TOKEN=')) || `XSRF-TOKEN=${csrfRes.json.token}`;
   const logoutRes = await req('/api/v1/auth/logout', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'X-XSRF-TOKEN': csrfRes.json.token,
-      Cookie: `${refreshCookie}; XSRF-TOKEN=${csrfRes.json.token}`,
+      Cookie: `${refreshCookie}; ${xsrfPair}`,
     },
   });
+  if (logoutRes.status !== 204) {
+    console.error('LOGOUT_DEBUG:', logoutRes.status, logoutRes.text, 'xsrfPair=', xsrfPair, 'csrfToken=', csrfRes.json?.token);
+  }
   assert.equal(logoutRes.status, 204);
   const afterLogout = await req('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } });
   assert.equal(afterLogout.status, 401, 'Revoked token must return 401');
