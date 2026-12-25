@@ -189,6 +189,7 @@ export function CloudSavesModal() {
           <button
             type="button"
             onClick={() => setModal(null)}
+            aria-label="Close cloud saves"
             className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
           >
             <X className="h-4 w-4" />

@@ -154,8 +154,7 @@ async function main() {
       await cloudSavesBtn.click();
       await page.getByText(/Cloud Save/i).first().waitFor({ timeout: 10000 });
       results.cloudSavesModal = 'PASS';
-      const closeBtn = page.getByLabel(/Close/i).first();
-      if (await closeBtn.isVisible().catch(() => false)) await closeBtn.click();
+      await page.getByLabel('Close cloud saves').click();
     } else {
       results.cloudSavesModal = 'NOT EXECUTED';
     }
