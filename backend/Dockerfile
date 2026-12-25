@@ -15,15 +15,14 @@ RUN mvn package -DskipTests -B && \
     cp target/crisisverse-backend-*.jar /build/app.jar
 
 # ==============================================================================
-# Minimal Non-Root Java 21 Runtime Stage
+# Minimal Non-Root Java 21 Runtime Stage (Alpine)
 # ==============================================================================
-FROM eclipse-temurin:21.0.5_11-jre-jammy AS runtime
+FROM eclipse-temurin:21.0.5_11-jre-alpine AS runtime
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends curl && \
-    rm -rf /var/lib/apt/lists/* && \
-    groupadd --gid 1001 crisisverse && \
-    useradd --uid 1001 --gid 1001 --shell /bin/false --create-home crisisverse
+RUN apk upgrade --no-cache && \
+    apk add --no-cache curl && \
+    addgroup -g 1001 -S crisisverse && \
+    adduser -u 1001 -S crisisverse -G crisisverse
 
 WORKDIR /app
 COPY --from=builder --chown=1001:1001 /build/app.jar /app/app.jar

@@ -1,0 +1,7 @@
+# CrisisVerse AI — Phase 6G Senior Engineering Interview Guide
+
+1. **PostgreSQL Backup & Restoration:** Why use `pg_dump -Fc` with `--no-owner --no-privileges`, filter out `EXTENSION postgis` / `spatial_ref_sys` in `pg_restore --use-list`, and enforce `--revoke-sessions` post-restore? *(Prevents non-superuser permission errors on PostGIS system tables and prevents older backups from resurrecting sessions revoked after backup time.)*
+2. **RPO vs. RTO:** Explain the difference between proposed `6h` RPO / `15m` RTO and measured `15.81s` synthetic DR recovery, and why `pg_dump` alone has non-zero RPO without WAL/PITR.
+3. **Dual Redis Isolation:** Why separate `allkeys-lru` Cache Redis (graceful DB fallback) from `noeviction` Security Redis (fail-closed `503`), and how PostgreSQL prevents session resurrection after Redis `FLUSHALL`.
+4. **Multi-Container Concurrency & Load:** How Nginx passive health checks (`max_fails=2, fail_timeout=10s`), ETag optimistic locking (`409`/`412`), and atomic Lua token-bucket rate limiting (`429`) behave under 50-VU bursts.
+5. **Container Security & Coverage:** Why `apk upgrade --no-cache` on `eclipse-temurin:21-jre-alpine` eliminated 86 OS CVEs (`0` HIGH/CRITICAL) while shrinking the backend image from `544 MB` to `457 MB`, and how JaCoCo `.exec` merging across 5 CI runners yielded `84.9%` combined line coverage without averaging independent percentages.

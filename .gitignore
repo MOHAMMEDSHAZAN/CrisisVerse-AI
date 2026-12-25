@@ -69,3 +69,10 @@ logs/
 *.log
 tmp/
 temp/
+
+# Backups & CI Verification Artifacts
+backups/
+*.dump
+*.dump.sha256
+artifacts/
+.env.ci
