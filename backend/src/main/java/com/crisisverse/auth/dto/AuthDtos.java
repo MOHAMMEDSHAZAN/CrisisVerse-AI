@@ -2,6 +2,7 @@ package com.crisisverse.auth.dto;
 
 import com.crisisverse.auth.entity.AccountRole;
 import com.crisisverse.auth.entity.AccountStatus;
+import com.crisisverse.auth.entity.AuthSessionStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -40,4 +41,29 @@ public final class AuthDtos {
             String accessToken,
             long expiresInSec,
             UserAccountView user) {}
+
+    public record AuthSessionView(
+            String id,
+            boolean current,
+            String deviceLabel,
+            String browserInfo,
+            AuthSessionStatus status,
+            Instant createdAt,
+            Instant lastActivityAt,
+            Instant expiresAt,
+            Instant revokedAt,
+            String revocationReason) {}
+
+    public record SecurityEventView(
+            String id,
+            String sessionId,
+            String eventType,
+            String outcome,
+            String detail,
+            String correlationId,
+            Instant createdAt) {}
+
+    public record RevokeSessionsResponse(
+            int revokedCount,
+            String message) {}
 }

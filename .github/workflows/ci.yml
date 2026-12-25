@@ -108,3 +108,29 @@ jobs:
         env:
           DOCKER_API_VERSION: '1.44'
         run: ./mvnw test -Dtest=RedisCacheIntegrationIT,RedisRateLimiterIntegrationIT
+
+  distributed-auth-integration:
+    name: Distributed Multi-Instance Auth Integration (PostgreSQL + Redis)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - run: chmod +x mvnw
+      - name: Run Multi-Instance Distributed Auth Suite
+        env:
+          DOCKER_API_VERSION: '1.44'
+        run: ./mvnw test -Dtest=MultiInstanceDistributedAuthIT
+      - name: Generate Distributed Auth JaCoCo Report
+        run: ./mvnw jacoco:report
+      - name: Upload Distributed Auth JaCoCo Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: distributed-auth-jacoco-report
+          path: backend/target/site/jacoco

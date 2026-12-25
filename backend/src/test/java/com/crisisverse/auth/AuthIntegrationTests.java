@@ -13,6 +13,8 @@ import com.crisisverse.auth.entity.AccountRole;
 import com.crisisverse.auth.entity.AccountStatus;
 import com.crisisverse.auth.entity.RefreshToken;
 import com.crisisverse.auth.entity.UserAccount;
+import com.crisisverse.auth.entity.AuthSessionStatus;
+import com.crisisverse.auth.repository.AuthSessionRepository;
 import com.crisisverse.auth.repository.RefreshTokenRepository;
 import com.crisisverse.auth.repository.UserAccountRepository;
 import com.crisisverse.auth.service.AuthService;
@@ -53,6 +55,7 @@ class AuthIntegrationTests {
     @Autowired private ObjectMapper objectMapper;
     @Autowired private UserAccountRepository userRepository;
     @Autowired private RefreshTokenRepository refreshTokenRepository;
+    @Autowired private AuthSessionRepository sessionRepository;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JwtTokenService jwtTokenService;
     @Autowired private AuthRateLimitingFilter rateLimitingFilter;
@@ -207,7 +210,11 @@ class AuthIntegrationTests {
 
         // Promote to ADMIN in DB & verify ADMIN access
         UserAccount user = userRepository.findByUsername("player3").orElseThrow();
-        String adminToken = jwtTokenService.generateAccessToken(user.getId(), user.getUsername(), AccountRole.ADMIN);
+        String sid = sessionRepository.findByUserIdAndStatus(user.getId(), AuthSessionStatus.ACTIVE)
+                .get(0)
+                .getId();
+        String adminToken = jwtTokenService.generateAccessToken(
+                user.getId(), user.getUsername(), AccountRole.ADMIN, sid, user.getSecurityVersion());
         mockMvc.perform(get("/api/v1/admin/status").header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ADMIN_ACCESS_GRANTED"));

@@ -12,6 +12,11 @@ import { useAppStore } from '@/store/useAppStore';
 import { useAuthStore } from '@/store/useAuthStore';
 
 const DigitalTwinCanvas = lazy(() => import('@/components/scene/DigitalTwinCanvas'));
+const SecuritySessionsModal = lazy(() =>
+  import('@/features/auth/SecuritySessionsModal').then((m) => ({
+    default: m.SecuritySessionsModal,
+  })),
+);
 const AlgorithmLabModal = lazy(() =>
   import('@/components/modals/AlgorithmLabModal').then((m) => ({ default: m.AlgorithmLabModal })),
 );
@@ -109,6 +114,7 @@ export function App() {
         <CloudReplayLibraryModal />
         <CloudTimelineLibraryModal />
         <SpatialIntelligenceLabModal />
+        <SecuritySessionsModal />
       </Suspense>
     </>
   );

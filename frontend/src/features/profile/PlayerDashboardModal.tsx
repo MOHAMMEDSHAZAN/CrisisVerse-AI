@@ -113,14 +113,26 @@ export function PlayerDashboardModal() {
             <User className="h-5 w-5 text-cyan-400" />
             <h2 className="text-base font-bold text-white">PLAYER COMMAND DASHBOARD</h2>
           </div>
-          <button
-            type="button"
-            onClick={() => setModal(null)}
-            aria-label="Close player dashboard"
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {authMode === 'AUTHENTICATED' && (
+              <button
+                type="button"
+                onClick={() => setModal('SECURITY_SESSIONS')}
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
+              >
+                <Shield className="h-3.5 w-3.5 text-cyan-400" />
+                Sessions &amp; Security
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              aria-label="Close player dashboard"
+              className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto p-6 text-xs">
