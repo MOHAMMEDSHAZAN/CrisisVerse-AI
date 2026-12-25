@@ -51,7 +51,7 @@ async function main() {
     });
 
     // 1. Main menu & 3D WebGL backdrop
-    await page.goto(BASE, { waitUntil: 'networkidle' });
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: /CRISISVERSE AI/i }).waitFor({ timeout: 15000 });
     const canvasBox = await page.locator('canvas').first().boundingBox();
     assert.ok(canvasBox && canvasBox.width > 100 && canvasBox.height > 100, '3D canvas must render');
