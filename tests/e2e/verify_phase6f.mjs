@@ -27,14 +27,20 @@ async function main() {
           const xsrfEntry = cookiePairs.find((c) => c.startsWith('XSRF-TOKEN='));
           const xsrfCookieVal = xsrfEntry ? xsrfEntry.slice('XSRF-TOKEN='.length) : null;
           const xsrfHeaderVal = reqHeaders['x-xsrf-token'] || null;
+          const setCookieNames = (resHeaders['set-cookie'] || '')
+            .split('\n')
+            .map((l) => l.trim().split('=')[0])
+            .filter(Boolean);
           console.log('E2E_AUTH_TRACE:', JSON.stringify({
             method: res.request().method(),
             path: new URL(res.url()).pathname,
             status: res.status(),
             cookieNames,
             hasXsrfHeader: Boolean(xsrfHeaderVal),
+            xsrfCookieLen: xsrfCookieVal ? xsrfCookieVal.length : 0,
+            xsrfHeaderLen: xsrfHeaderVal ? xsrfHeaderVal.length : 0,
             csrfCookieMatchesHeader: Boolean(xsrfCookieVal && xsrfHeaderVal && xsrfCookieVal === xsrfHeaderVal),
-            hasSetCookie: Boolean(resHeaders['set-cookie']),
+            setCookieNames,
           }));
         }
       });
