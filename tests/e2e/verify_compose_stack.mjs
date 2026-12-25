@@ -6,14 +6,106 @@ const BASE = process.env.GATEWAY_URL || 'http://localhost:8080';
 const ENV_FILE = process.env.COMPOSE_ENV_FILE || '.env.ci';
 const dc = (cmd) => execSync(`docker compose --env-file ${ENV_FILE} ${cmd}`, { encoding: 'utf8' });
 
-async function req(path, opts = {}) {
-  const res = await fetch(`${BASE}${path}`, opts);
+/**
+ * Minimal standards-compliant CookieJar for Node.js fetch() across multiple Set-Cookie headers.
+ * Tracks cookie name, value, path, and expiration/deletion per isolated user session.
+ */
+class CookieJar {
+  constructor() {
+    this.cookies = new Map();
+  }
+
+  capture(headers) {
+    const rawList = typeof headers.getSetCookie === 'function'
+      ? headers.getSetCookie()
+      : (headers.get('set-cookie') ? [headers.get('set-cookie')] : []);
+    for (const raw of rawList) {
+      if (!raw) continue;
+      const parts = raw.split(';').map((p) => p.trim());
+      const [nv, ...attrs] = parts;
+      const eqIdx = nv.indexOf('=');
+      if (eqIdx <= 0) continue;
+      const name = nv.slice(0, eqIdx).trim();
+      const value = nv.slice(eqIdx + 1).trim();
+      let path = '/';
+      let maxAge = null;
+      let expiresMs = null;
+      for (const attr of attrs) {
+        const [ak, ...avParts] = attr.split('=');
+        const key = ak.trim().toLowerCase();
+        const val = avParts.join('=').trim();
+        if (key === 'path' && val) path = val;
+        if (key === 'max-age') maxAge = Number(val);
+        if (key === 'expires') {
+          const parsed = Date.parse(val);
+          if (!Number.isNaN(parsed)) expiresMs = parsed;
+        }
+      }
+      const key = `${name}::${path}`;
+      if ((maxAge !== null && maxAge <= 0) || (expiresMs !== null && expiresMs <= Date.now()) || value === '') {
+        this.cookies.delete(key);
+      } else {
+        this.cookies.set(key, { name, value, path });
+      }
+    }
+  }
+
+  has(name) {
+    for (const entry of this.cookies.values()) {
+      if (entry.name === name) return true;
+    }
+    return false;
+  }
+
+  get(name) {
+    for (const entry of this.cookies.values()) {
+      if (entry.name === name) return entry.value;
+    }
+    return null;
+  }
+
+  headerFor(pathname) {
+    const pairs = [];
+    for (const entry of this.cookies.values()) {
+      if (pathname.startsWith(entry.path)) {
+        pairs.push(`${entry.name}=${entry.value}`);
+      }
+    }
+    return pairs.join('; ');
+  }
+}
+
+async function req(path, opts = {}, jar = null) {
+  const headers = { ...(opts.headers || {}) };
+  if (jar && !headers.Cookie && !headers.cookie) {
+    const cookieHeader = jar.headerFor(path.split('?')[0]);
+    if (cookieHeader) headers.Cookie = cookieHeader;
+  }
+  const res = await fetch(`${BASE}${path}`, { ...opts, headers });
+  if (jar) jar.capture(res.headers);
   const text = await res.text();
   let json = null;
   try {
     json = text ? JSON.parse(text) : null;
   } catch {}
   return { status: res.status, headers: res.headers, text, json };
+}
+
+function logSanitizedDiagnostics(method, path, expectedStatus, res, jar, csrfHeaderToken) {
+  if (res.status === expectedStatus) return;
+  const xsrfCookieVal = jar?.get('XSRF-TOKEN') || null;
+  console.error('HTTP_ASSERTION_DIAGNOSTICS:', JSON.stringify({
+    method,
+    path,
+    expectedStatus,
+    actualStatus: res.status,
+    correlationId: res.headers.get('x-correlation-id') || null,
+    hasRefreshCookie: jar ? jar.has('cv_refresh_token') : false,
+    hasXsrfCookie: jar ? jar.has('XSRF-TOKEN') : false,
+    hasCsrfHeader: Boolean(csrfHeaderToken),
+    csrfCookieMatchesHeader: Boolean(xsrfCookieVal && csrfHeaderToken && xsrfCookieVal === csrfHeaderToken),
+    bodyPreview: res.text ? res.text.slice(0, 300) : '',
+  }));
 }
 
 function percentile(sorted, p) {
@@ -59,12 +151,12 @@ async function main() {
   const idA = dc('exec -T backend-a hostname').trim();
   const idB = dc('exec -T backend-b hostname').trim();
   assert.notEqual(idA, idB, 'backend-a and backend-b must have distinct container IDs');
-  const actBlock = await req('/api/v1/../actuator/health');
   const actDirect = await req('/actuator/health');
   assert.equal(actDirect.status, 403, 'Nginx must block /actuator/* externally');
   console.log(`PASS: Distinct container IDs (${idA} vs ${idB}) and /actuator/* blocked (403)`);
 
   console.log('=== 2. Same-Origin Auth, PostGIS, Cloud Save & Cross-Container Verification ===');
+  const jar = new CookieJar();
   const suffix = Math.random().toString(36).slice(2, 10);
   const reg = await req('/api/v1/auth/register', {
     method: 'POST',
@@ -75,12 +167,10 @@ async function main() {
       displayName: 'Docker Tester',
       password: 'Phase6F_Docker!123',
     }),
-  });
+  }, jar);
   assert.equal(reg.status, 201);
-  const token = reg.json.accessToken;
-  const setCookie = reg.headers.get('set-cookie') || '';
-  assert.ok(setCookie.includes('cv_refresh_token='), 'Refresh cookie must be set via gateway');
-  const refreshCookie = setCookie.split(';')[0];
+  let token = reg.json.accessToken;
+  assert.ok(jar.has('cv_refresh_token'), 'Refresh cookie must be set via gateway');
 
   const infra = await req('/api/v1/infrastructure/status');
   assert.equal(infra.status, 200);
@@ -183,9 +273,8 @@ async function main() {
   }
   dc('up -d --wait backend-a');
 
-  console.log('=== 4. Persistence Across Container Restarts (Without Deleting Volumes) ===');
+  console.log('=== 4. Persistence Across Container Restarts & CSRF/Session Lifecycle ===');
   dc('restart postgres-postgis backend-a backend-b');
-  // Wait for gateway health
   for (let i = 0; i < 30; i++) {
     try {
       const h = await req('/api/v1/health');
@@ -196,22 +285,52 @@ async function main() {
   const persistedSave = await req(`/api/v1/saves/${saveId}`, { headers: { Authorization: `Bearer ${token}` } });
   assert.equal(persistedSave.status, 200, 'Saved game must persist across PostgreSQL & backend restarts');
 
-  // Logout -> verify durable revocation persists across Redis flush
-  const csrfRes = await req('/api/v1/auth/csrf');
-  const setCookies = csrfRes.headers.getSetCookie ? csrfRes.headers.getSetCookie() : [csrfRes.headers.get('set-cookie') || ''];
-  const xsrfPair = setCookies.map((c) => c.split(';')[0]).find((c) => c.startsWith('XSRF-TOKEN=')) || `XSRF-TOKEN=${csrfRes.json.token}`;
+  // CSRF negative checks & token refresh rotation
+  const missingCsrfLogout = await req('/api/v1/auth/logout', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  }, jar);
+  logSanitizedDiagnostics('POST', '/api/v1/auth/logout', 403, missingCsrfLogout, jar, null);
+  assert.equal(missingCsrfLogout.status, 403, 'Logout without CSRF token must be rejected');
+
+  const csrfRes = await req('/api/v1/auth/csrf', {}, jar);
+  assert.equal(csrfRes.status, 200);
+  const csrfToken = csrfRes.json.token;
+
+  const wrongCsrfLogout = await req('/api/v1/auth/logout', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'X-XSRF-TOKEN': 'invalid-csrf-token',
+    },
+  }, jar);
+  logSanitizedDiagnostics('POST', '/api/v1/auth/logout', 403, wrongCsrfLogout, jar, 'invalid-csrf-token');
+  assert.equal(wrongCsrfLogout.status, 403, 'Logout with mismatched CSRF token must be rejected');
+
+  // Refresh rotation with valid CSRF
+  const refreshRes = await req('/api/v1/auth/refresh', {
+    method: 'POST',
+    headers: { 'X-XSRF-TOKEN': csrfToken },
+  }, jar);
+  logSanitizedDiagnostics('POST', '/api/v1/auth/refresh', 200, refreshRes, jar, csrfToken);
+  assert.equal(refreshRes.status, 200, 'Refresh with valid CSRF and cv_refresh_token must succeed');
+  token = refreshRes.json.accessToken;
+
+  // Fetch fresh CSRF token before logout and revoke session
+  const csrfForLogout = await req('/api/v1/auth/csrf', {}, jar);
+  assert.equal(csrfForLogout.status, 200);
+  const logoutCsrf = csrfForLogout.json.token;
   const logoutRes = await req('/api/v1/auth/logout', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
-      'X-XSRF-TOKEN': csrfRes.json.token,
-      Cookie: `${refreshCookie}; ${xsrfPair}`,
+      'X-XSRF-TOKEN': logoutCsrf,
     },
-  });
-  if (logoutRes.status !== 204) {
-    console.error('LOGOUT_DEBUG:', logoutRes.status, logoutRes.text, 'xsrfPair=', xsrfPair, 'csrfToken=', csrfRes.json?.token);
-  }
+  }, jar);
+  logSanitizedDiagnostics('POST', '/api/v1/auth/logout', 204, logoutRes, jar, logoutCsrf);
   assert.equal(logoutRes.status, 204);
+  assert.equal(jar.has('cv_refresh_token'), false, 'Logout must clear cv_refresh_token cookie');
+
   const afterLogout = await req('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } });
   assert.equal(afterLogout.status, 401, 'Revoked token must return 401');
 
