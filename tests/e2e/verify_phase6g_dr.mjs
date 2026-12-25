@@ -175,7 +175,7 @@ async function main() {
 
   // Replay + Checkpoint (populates replay_recordings + replay_checkpoints)
   const replayPayload = JSON.stringify({
-    version: 4,
+    version: 1,
     recordingId: 'rec-dr-001',
     missionId: 'operation-rising-waters',
     missionTitle: 'Operation Rising Waters',
@@ -237,7 +237,7 @@ async function main() {
       timelineName: 'DR Branch',
       parentReplayId: replayId,
       parentCheckpointId: checkpointId,
-      schemaVersion: 4,
+      schemaVersion: 1,
       engineVersion: '4.0.0',
       payloadJson: JSON.stringify({
         id: 'branch-dr-1',
