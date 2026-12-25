@@ -198,13 +198,12 @@ async function main() {
 
   // Logout -> verify durable revocation persists across Redis flush
   const csrfRes = await req('/api/v1/auth/csrf');
-  const csrfCookie = (csrfRes.headers.get('set-cookie') || '').split(';')[0];
   const logoutRes = await req('/api/v1/auth/logout', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'X-XSRF-TOKEN': csrfRes.json.token,
-      Cookie: `${refreshCookie}; ${csrfCookie}`,
+      Cookie: `${refreshCookie}; XSRF-TOKEN=${csrfRes.json.token}`,
     },
   });
   assert.equal(logoutRes.status, 204);
