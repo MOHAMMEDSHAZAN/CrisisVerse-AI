@@ -241,12 +241,6 @@ export async function apiRequest<T>(
     tokenProvider.onSessionExpired();
   }
 
-  // Retry once with a fresh CSRF token if a cookie-authenticated request hits 403
-  if (response.status === 403 && options.requiresCsrf && options.retryOnCsrfForbidden !== false) {
-    clearCachedCsrfToken();
-    return apiRequest<T>(path, { ...options, retryOnCsrfForbidden: false });
-  }
-
   const etag = response.headers.get('ETag');
   const respCorrelationId = response.headers.get('X-Correlation-Id') ?? correlationId;
 
@@ -260,8 +254,16 @@ export async function apiRequest<T>(
     } catch {
       // Ignore unparseable error body
     }
+    const isCsrfAuthEndpoint = path === '/auth/refresh' || path === '/auth/logout';
     if (options.requiresCsrf && response.status === 403) {
       clearCachedCsrfToken();
+      if (
+        isCsrfAuthEndpoint &&
+        options.retryOnCsrfForbidden !== false &&
+        problem.title !== 'ACCOUNT_DISABLED'
+      ) {
+        return apiRequest<T>(path, { ...options, retryOnCsrfForbidden: false });
+      }
     }
     const retryAfterHeader = response.headers.get('Retry-After');
     const parsedRetryAfter = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : NaN;

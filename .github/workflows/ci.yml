@@ -242,6 +242,8 @@ jobs:
           docker compose --env-file .env.ci up -d --wait
       - name: Run PostgreSQL/PostGIS Backup & Restoration Drill
         run: node tests/e2e/verify_phase6g_dr.mjs
+      - name: Run Infrastructure Resilience & Concurrency Suite
+        run: node tests/e2e/verify_phase6g_recovery.mjs
       - name: Upload Phase 6G DR & Recovery Artifacts
         uses: actions/upload-artifact@v4
         if: always()

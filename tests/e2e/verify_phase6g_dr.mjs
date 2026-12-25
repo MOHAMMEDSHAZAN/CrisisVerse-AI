@@ -120,14 +120,23 @@ async function main() {
   }, jar2);
   assert.equal(logout2.status, 204);
 
-  // Mission session start & complete (populates mission_sessions, player_campaign_progress, player_achievements, progression_events)
+  // Mission session create -> start -> complete
+  const missionsRes = await req(BASE, '/api/v1/campaign/missions');
+  assert.equal(missionsRes.status, 200);
+  const firstMissionId = Array.isArray(missionsRes.json) ? missionsRes.json[0].id : missionsRes.json.content[0].id;
   const startSess = await req(BASE, '/api/v1/mission-sessions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token1}` },
-    body: JSON.stringify({ missionId: 'M-01', gameMode: 'CAMPAIGN', difficulty: 'STANDARD', customSeed: 4201 }),
+    body: JSON.stringify({ missionId: firstMissionId, gameMode: 'CAMPAIGN', difficulty: 'STANDARD', customSeed: 4201 }),
   });
   assert.equal(startSess.status, 201);
   const sessionId = startSess.json.id;
+
+  const beginSess = await req(BASE, `/api/v1/mission-sessions/${sessionId}/start`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token1}` },
+  });
+  assert.equal(beginSess.status, 200);
 
   const compSess = await req(BASE, `/api/v1/mission-sessions/${sessionId}/complete`, {
     method: 'POST',
