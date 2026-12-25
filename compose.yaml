@@ -1,0 +1,236 @@
+name: crisisverse-ai
+
+services:
+  postgres-postgis:
+    image: postgis/postgis:16-3.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:?POSTGRES_SUPERUSER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?POSTGRES_SUPERUSER_PASSWORD is required}
+      POSTGRES_DB: postgres
+      APP_DB_NAME: ${APP_DB_NAME:-crisisverse}
+      APP_DB_USER: ${APP_DB_USER:?APP_DB_USER is required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}
+    volumes:
+      - postgres_postgis_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init-postgis.sh:/docker-entrypoint-initdb.d/01-init-postgis.sh:ro
+    networks:
+      - data_net
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER} -d ${APP_DB_NAME:-crisisverse}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  redis-cache:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - /usr/local/etc/redis/redis.conf
+      - --requirepass
+      - ${REDIS_CACHE_PASSWORD:?REDIS_CACHE_PASSWORD is required}
+    volumes:
+      - ./infrastructure/redis/redis-cache.conf:/usr/local/etc/redis/redis.conf:ro
+    networks:
+      - data_net
+    security_opt:
+      - no-new-privileges:true
+    user: "999:999"
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=${REDIS_CACHE_PASSWORD} redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  redis-security:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - /usr/local/etc/redis/redis.conf
+      - --requirepass
+      - ${REDIS_SECURITY_PASSWORD:?REDIS_SECURITY_PASSWORD is required}
+    volumes:
+      - ./infrastructure/redis/redis-security.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_security_data:/data
+    networks:
+      - data_net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - CHOWN
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=${REDIS_SECURITY_PASSWORD} redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 192m
+
+  backend-a:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: crisisverse-backend:phase6f
+    restart: unless-stopped
+    depends_on:
+      postgres-postgis:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-security:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_FLYWAY_ENABLED: "true"
+      DB_URL: jdbc:postgresql://postgres-postgis:5432/${APP_DB_NAME:-crisisverse}
+      DB_USERNAME: ${APP_DB_USER:?APP_DB_USER is required}
+      DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-Lax}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      REDIS_CACHE_HOST: redis-cache
+      REDIS_CACHE_PORT: 6379
+      REDIS_CACHE_PASSWORD: ${REDIS_CACHE_PASSWORD:?REDIS_CACHE_PASSWORD is required}
+      REDIS_SECURITY_HOST: redis-security
+      REDIS_SECURITY_PORT: 6379
+      REDIS_SECURITY_PASSWORD: ${REDIS_SECURITY_PASSWORD:?REDIS_SECURITY_PASSWORD is required}
+    networks:
+      - gateway_net
+      - data_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v1/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 35s
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+
+  backend-b:
+    image: crisisverse-backend:phase6f
+    restart: unless-stopped
+    depends_on:
+      backend-a:
+        condition: service_healthy
+      postgres-postgis:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-security:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_FLYWAY_ENABLED: "false"
+      DB_URL: jdbc:postgresql://postgres-postgis:5432/${APP_DB_NAME:-crisisverse}
+      DB_USERNAME: ${APP_DB_USER:?APP_DB_USER is required}
+      DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-Lax}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      REDIS_CACHE_HOST: redis-cache
+      REDIS_CACHE_PORT: 6379
+      REDIS_CACHE_PASSWORD: ${REDIS_CACHE_PASSWORD:?REDIS_CACHE_PASSWORD is required}
+      REDIS_SECURITY_HOST: redis-security
+      REDIS_SECURITY_PORT: 6379
+      REDIS_SECURITY_PASSWORD: ${REDIS_SECURITY_PASSWORD:?REDIS_SECURITY_PASSWORD is required}
+    networks:
+      - gateway_net
+      - data_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v1/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 35s
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+
+  frontend-gateway:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+        VITE_WS_URL: /ws
+    image: crisisverse-frontend-gateway:phase6f
+    restart: unless-stopped
+    depends_on:
+      backend-a:
+        condition: service_healthy
+      backend-b:
+        condition: service_healthy
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    networks:
+      - gateway_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/gateway-health | grep -q OK"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+networks:
+  gateway_net:
+    driver: bridge
+  data_net:
+    driver: bridge
+    internal: true
+
+volumes:
+  postgres_postgis_data:
+  redis_security_data:

@@ -134,3 +134,78 @@ jobs:
         with:
           name: distributed-auth-jacoco-report
           path: backend/target/site/jacoco
+
+  docker-compose-integration:
+    name: Full-Stack Docker Compose, E2E & Trivy Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Docker and Compose versions
+        run: |
+          docker --version
+          docker compose version
+      - name: Generate Ephemeral CI Compose Secrets
+        run: |
+          cat <<EOF > .env.ci
+          GATEWAY_PORT=8080
+          POSTGRES_SUPERUSER=cv_ci_admin
+          POSTGRES_SUPERUSER_PASSWORD=$(openssl rand -hex 16)
+          APP_DB_NAME=crisisverse
+          APP_DB_USER=crisisverse_app
+          APP_DB_PASSWORD=$(openssl rand -hex 16)
+          DB_POOL_SIZE=10
+          JWT_SECRET=$(openssl rand -hex 32)
+          COOKIE_SECURE=false
+          COOKIE_SAMESITE=Lax
+          CORS_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
+          REDIS_CACHE_PASSWORD=$(openssl rand -hex 16)
+          REDIS_SECURITY_PASSWORD=$(openssl rand -hex 16)
+          EOF
+      - name: Validate Compose Config
+        run: docker compose --env-file .env.ci config -q
+      - name: Build Application Docker Images
+        run: |
+          BUILD_START=$(date +%s)
+          docker compose --env-file .env.ci build
+          BUILD_END=$(date +%s)
+          echo "DOCKER_BUILD_SECONDS=$((BUILD_END - BUILD_START))"
+          docker images --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
+      - name: Start Complete 6-Service Compose Stack
+        run: |
+          START_TS=$(date +%s)
+          docker compose --env-file .env.ci up -d --wait
+          READY_TS=$(date +%s)
+          echo "COMPOSE_READY_SECONDS=$((READY_TS - START_TS))"
+          docker compose --env-file .env.ci ps
+          docker stats --no-stream
+      - name: Run Multi-Container HTTP, Persistence, Failure & Benchmark Suite
+        run: node tests/e2e/verify_compose_stack.mjs
+      - name: Install Playwright & Run Full-Stack Browser E2E
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+          node tests/e2e/verify_phase6f.mjs
+      - name: Run Trivy Container Vulnerability Scans
+        run: |
+          for img in crisisverse-backend:phase6f crisisverse-frontend-gateway:phase6f postgis/postgis:16-3.4-alpine redis:7.4.12-alpine; do
+            echo "=== TRIVY SCAN: $img ==="
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image --severity CRITICAL,HIGH --no-progress "$img" || true
+          done
+      - name: Upload Phase 6F Benchmarks & Screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase6f-compose-artifacts
+          path: artifacts/
+      - name: Collect Sanitized Diagnostics on Failure
+        if: failure()
+        run: docker compose --env-file .env.ci logs --tail=80
+      - name: Clean Up Disposable Containers & Volumes
+        if: always()
+        run: |
+          docker compose --env-file .env.ci down -v
+          rm -f .env.ci

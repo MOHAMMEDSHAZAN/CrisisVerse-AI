@@ -52,6 +52,7 @@ export interface ApiRequestOptions {
   signal?: AbortSignal;
   includeCredentials?: boolean;
   requiresCsrf?: boolean;
+  retryOnCsrfForbidden?: boolean;
   skipAuth?: boolean;
   retryOnUnauthorized?: boolean;
 }
@@ -100,6 +101,7 @@ async function fetchCsrfToken(
     const res = await fetch(`${baseUrl}/auth/csrf`, {
       method: 'GET',
       credentials: 'include',
+      cache: 'no-store',
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { headerName?: string; token?: string };
@@ -237,6 +239,12 @@ export async function apiRequest<T>(
       return apiRequest<T>(path, { ...options, retryOnUnauthorized: false });
     }
     tokenProvider.onSessionExpired();
+  }
+
+  // Retry once with a fresh CSRF token if a cookie-authenticated request hits 403
+  if (response.status === 403 && options.requiresCsrf && options.retryOnCsrfForbidden !== false) {
+    clearCachedCsrfToken();
+    return apiRequest<T>(path, { ...options, retryOnCsrfForbidden: false });
   }
 
   const etag = response.headers.get('ETag');

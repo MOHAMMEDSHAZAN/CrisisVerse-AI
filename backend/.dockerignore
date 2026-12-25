@@ -1,0 +1,13 @@
+target/
+data/
+*.mv.db
+*.trace.db
+.env
+.env.*
+!.env.example
+logs/
+*.log
+.git/
+.idea/
+*.iml
+src/test/
