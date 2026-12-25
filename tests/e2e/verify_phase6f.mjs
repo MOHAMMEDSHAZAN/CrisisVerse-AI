@@ -20,6 +20,18 @@ async function main() {
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
+    page.on('response', (res) => {
+      if (res.url().includes('/api/v1/auth/')) {
+        const reqHeaders = res.request().headers();
+        console.log('E2E_AUTH_TRACE:', JSON.stringify({
+          method: res.request().method(),
+          path: new URL(res.url()).pathname,
+          status: res.status(),
+          hasCookieHeader: Boolean(reqHeaders['cookie']),
+          hasXsrfHeader: Boolean(reqHeaders['x-xsrf-token']),
+        }));
+      }
+    });
 
     // 1. Main menu & 3D WebGL backdrop
     await page.goto(BASE, { waitUntil: 'networkidle' });
