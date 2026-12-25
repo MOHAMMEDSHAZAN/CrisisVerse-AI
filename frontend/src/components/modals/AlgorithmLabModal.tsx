@@ -6,6 +6,7 @@ import {
   runInstrumentedSearch,
 } from '@sim/index';
 import { Pause, Play, RotateCcw, StepForward, X } from 'lucide-react';
+import { AiTrainingLabSection } from '@/features/ai-training/AiTrainingLabSection';
 import { JavaOptimizationLabSection } from '@/features/optimization/JavaOptimizationLabSection';
 import { useAppStore } from '@/store/useAppStore';
 import { useSimulationStore } from '@/store/useSimulationStore';
@@ -305,6 +306,7 @@ export function AlgorithmLabModal() {
           </div>
         </div>
         <JavaOptimizationLabSection />
+        <AiTrainingLabSection />
       </div>
     </div>
   );

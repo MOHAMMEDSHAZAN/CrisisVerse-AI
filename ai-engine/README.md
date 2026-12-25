@@ -1,20 +1,21 @@
-# CrisisVerse AI — Python FastAPI AI Engine (Phase 7A)
+# CrisisVerse AI — Python FastAPI & Gymnasium AI Engine
 
-**Stack:** Python 3.12+, FastAPI, Uvicorn, Pydantic v2, NumPy, CPU-only PyTorch, Ruff, Pytest, HTTPX
-
-## Important Scope Notice
-Phase 7A provides the **service foundation, contracts, action-space masking, CPU PyTorch smoke verification, and deterministic heuristic baseline agent** (`recommendationType: "HEURISTIC_BASELINE"`, `isTrainedModel: false`). Trained reinforcement learning models are deferred to future phases.
+Headless Gymnasium RL environment (`CrisisVerse-DisasterResponse-v0`) and FastAPI inference gateway (`port 8090`, internal `data_net` only).
 
 ## Endpoints
-- `GET /api/v1/health`
-- `GET /api/v1/readiness`
-- `GET /api/v1/models`
-- `POST /api/v1/observations/validate`
-- `POST /api/v1/actions/recommend`
+- `GET /api/v1/health` — Liveness probe
+- `GET /api/v1/readiness` — NumPy + CPU-only PyTorch smoke check
+- `GET /api/v1/models` — Active heuristic baseline metadata (`isTrainedRl: false`)
+- `GET /api/v1/environments` — Registered Gymnasium environment metadata (`TRAINING ENVIRONMENT READY`)
+- `POST /api/v1/observations/validate` — Pydantic `ObservationStateV1` validation & NumPy feature summary
+- `POST /api/v1/actions/recommend` — Deterministic heuristic baseline recommendation
 
-## Local Testing
+## Local Commands
 ```bash
 cd ai-engine
-ruff check app tests
-pytest -q
+python -m ruff check app tests scripts
+python -m pytest -q
+python scripts/check_environment.py
+python scripts/run_baselines.py --episodes-per-scenario 4 --output-dir artifacts/rl
+python scripts/benchmark_environment.py --steps 500 --output artifacts/rl/environment_benchmarks.json
 ```

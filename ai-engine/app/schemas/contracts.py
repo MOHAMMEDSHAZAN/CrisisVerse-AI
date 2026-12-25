@@ -101,3 +101,16 @@ class ReadinessResponse(BaseModel):
     torchCpuReady: bool
     numpyReady: bool
     activeModelId: str
+
+
+class EnvironmentMetadataV1(BaseModel):
+    environmentId: str
+    environmentVersion: str
+    observationSchemaVersion: str
+    rewardConfigVersion: str
+    actionSpaceSize: int
+    supportedScenarios: list[str]
+    difficultyLevels: list[int]
+    observationKeys: dict[str, list[int]]
+    trainedRlModelsAvailable: bool = False
+    statusLabel: str = "TRAINING ENVIRONMENT READY"

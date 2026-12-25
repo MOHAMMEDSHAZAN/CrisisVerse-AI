@@ -1,0 +1,26 @@
+{
+  "fixtureVersion": "1.0.0",
+  "scenarioId": "operation-rising-waters",
+  "difficultyLevel": 1,
+  "seed": 3001,
+  "roadGraph": {
+    "numNodes": 12,
+    "sampleEdge": [0, 1, 10.0],
+    "shortestPath0To3Distance": 32.0,
+    "shortestPath0To3Blocked01Distance": 49.0
+  },
+  "actionSequence": [78, 78, 78],
+  "expectedInitialInvariants": {
+    "vehicleCount": 6,
+    "facilityCount": 4,
+    "totalFacilityCapacity": 160,
+    "initialRescued": 0,
+    "initialCasualties": 0
+  },
+  "expectedAfterWaitSteps": {
+    "stepCount": 3,
+    "terminated": false,
+    "truncated": false,
+    "rescuedCount": 0
+  }
+}

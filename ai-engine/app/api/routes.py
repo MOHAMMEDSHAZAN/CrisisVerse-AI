@@ -2,9 +2,19 @@ from fastapi import APIRouter, HTTPException
 
 from app.agents.heuristic_agent import MODEL_ID, MODEL_VERSION, recommend_heuristic_action
 from app.core.config import settings
+from app.environments.action_codec import ACTION_SPACE_SIZE
+from app.environments.environment_config import (
+    ENV_ID,
+    ENV_VERSION,
+    OBS_SCHEMA_VERSION,
+    REWARD_CONFIG_VERSION,
+    SUPPORTED_SCENARIOS,
+)
+from app.environments.observation_space import build_observation_space
 from app.models.torch_smoke import verify_torch_cpu_smoke
 from app.schemas.contracts import (
     ActionRecommendationV1,
+    EnvironmentMetadataV1,
     HealthResponse,
     ModelMetadataV1,
     ObservationStateV1,
@@ -77,3 +87,32 @@ def recommend_action(obs: ObservationStateV1) -> ActionRecommendationV1:
         return recommend_heuristic_action(obs)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+def _build_env_metadata() -> EnvironmentMetadataV1:
+    obs_space = build_observation_space()
+    obs_shapes = {k: list(space.shape) for k, space in obs_space.spaces.items() if space.shape}
+    return EnvironmentMetadataV1(
+        environmentId=ENV_ID,
+        environmentVersion=ENV_VERSION,
+        observationSchemaVersion=OBS_SCHEMA_VERSION,
+        rewardConfigVersion=REWARD_CONFIG_VERSION,
+        actionSpaceSize=ACTION_SPACE_SIZE,
+        supportedScenarios=list(SUPPORTED_SCENARIOS),
+        difficultyLevels=[1, 2, 3, 4, 5],
+        observationKeys=obs_shapes,
+        trainedRlModelsAvailable=False,
+        statusLabel="TRAINING ENVIRONMENT READY",
+    )
+
+
+@router.get("/environments", response_model=list[EnvironmentMetadataV1])
+def list_environments() -> list[EnvironmentMetadataV1]:
+    return [_build_env_metadata()]
+
+
+@router.get("/environments/{environment_id}", response_model=EnvironmentMetadataV1)
+def get_environment(environment_id: str) -> EnvironmentMetadataV1:
+    if environment_id != ENV_ID:
+        raise HTTPException(status_code=404, detail=f"Environment '{environment_id}' not found")
+    return _build_env_metadata()
