@@ -84,11 +84,11 @@ async function main() {
     await page.getByText(/CURRENT/i).waitFor({ timeout: 10000 });
 
     // Revoke other sessions
-    const revokeOthersBtn = page.getByRole('button', { name: /Revoke Other Sessions/i });
+    const revokeOthersBtn = page.getByRole('button', { name: /Sign Out Other Sessions/i });
     if (await revokeOthersBtn.isVisible().catch(() => false)) {
       await revokeOthersBtn.click();
-      await page.getByRole('button', { name: /Confirm/i }).click();
-      await page.getByText(/revoked/i).first().waitFor({ timeout: 10000 }).catch(() => {});
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await page.getByText(/revoked|signed out/i).first().waitFor({ timeout: 10000 }).catch(() => {});
       results.signOutOtherSessions = 'PASS';
     } else {
       results.signOutOtherSessions = 'NOT EXECUTED';
@@ -114,14 +114,16 @@ async function main() {
     await loginViaUi(page, user1, 'Commander One', activePass);
     await page.getByRole('button', { name: /Commander One/i }).click();
     await page.getByRole('button', { name: /Sessions & Security/i }).click();
-    const revokeAllBtn = page.getByRole('button', { name: /Revoke All/i });
+    const revokeAllBtn = page.getByRole('button', { name: /Sign Out All/i });
     if (await revokeAllBtn.isVisible().catch(() => false)) {
       await revokeAllBtn.click();
-      await page.getByRole('button', { name: /Confirm/i }).click();
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
       await page.getByRole('button', { name: /Sign In \/ Register/i }).waitFor({ timeout: 10000 });
       results.signOutAllSessions = 'PASS';
     } else {
       await page.getByLabel('Close Security & Sessions').click();
+      const logoutBtn = page.getByRole('button', { name: /Logout/i });
+      if (await logoutBtn.isVisible().catch(() => false)) await logoutBtn.click();
       results.signOutAllSessions = 'NOT EXECUTED';
     }
 

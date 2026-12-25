@@ -46,10 +46,11 @@ Disaster response requires coordinating limited ambulances, fire trucks, police,
 
 ```mermaid
 flowchart LR
-    UI["React 19 + TypeScript + R3F 3D Twin (:5173)"] -->|"Bearer JWT + X-Correlation-Id"| API["Spring Boot 3.4.3 Modular Monolith (:8080)"]
+    UI["React 19 + TypeScript + R3F 3D Twin"] -->|"Same-Origin /api/v1"| NGX["Nginx Reverse Proxy (:8080)"]
     UI -->|"Offline Fallback"| SIM["Deterministic TS Simulation Engine"]
-    API -->|"Flyway V1-V3 / JPA"| H2["H2 File DB (PostgreSQL + PostGIS Pending Phase 6)"]
-    API -->|"Pure Java DSA"| OPT["Optimization Engine (11 Endpoints)"]
+    NGX -->|"Round-Robin"| BE["Spring Boot 3.4.3 Backends (backend-a / backend-b)"]
+    BE -->|"Flyway V1-V6 / Spatial"| PG["PostgreSQL 16 + PostGIS 3.4.3 (H2 Local Mode)"]
+    BE -->|"Cache / Rate Limit & Revocation"| RD["Dual Isolated Redis 7.4.12 (Cache + Security)"]
 ```
 
 ### Repository Structure
@@ -57,10 +58,10 @@ flowchart LR
 ├── frontend/             # React 19, TypeScript, Vite, Three.js / R3F, Zustand, Tailwind
 ├── simulation-engine/    # Deterministic TS simulation, disasters, temporal & routing core
 ├── backend/              # Java 21, Spring Boot 3.4.3, Spring Security, JPA, Flyway, Optimization
-├── tests/                # Playwright E2E (verify_phase2..5g), load tests, shared JSON fixtures
-├── docs/                 # Architecture, security audit, threat model, benchmarks & API docs
-├── infrastructure/       # Phase 6 containerization directory (pending Docker setup)
-└── .github/workflows/    # GitHub Actions CI pipeline (ci.yml)
+├── tests/                # Playwright E2E (verify_phase6f/6g), DR/recovery/load verification
+├── docs/                 # Architecture, DR/audit/load reports, Phase 7 AI contract & interview guides
+├── infrastructure/       # Nginx, PostGIS init, Redis configs, PostgreSQL backup/restore scripts
+└── .github/workflows/    # 9-job GitHub Actions CI pipeline (ci.yml)
 ```
 
 ---
@@ -106,15 +107,14 @@ npm run dev
 
 ---
 
-## Verified Test & Benchmark Results (Phase 5G)
-- **Automated Tests:** **70/70 passed** (`39/39` Frontend Vitest + `31/31` Backend JUnit 5 / MockMvc)
+## Verified Test, Coverage & Benchmark Results (Phase 6G)
+- **Automated Tests:** **89/89 local tests passed** (`50/50` Frontend Vitest + `39/39` Backend JUnit 5 / MockMvc) plus Testcontainers PostgreSQL, PostGIS, Redis, and Multi-Instance suites in CI.
 - **Frontend Lint:** **0 errors, 0 warnings** (`oxlint`)
-- **Backend Coverage (JaCoCo, 160 classes):** **84.5%** line coverage (`2886/3415`), **61.6%** branch coverage (`778/1262`)
-- **Local Load Benchmark (`tests/load/load_test.mjs`, H2 file DB on Windows host):** **513.9 RPS** at `25` virtual users (`34.34 ms` median, `135.30 ms` P95, `0` errors). *(Local H2 measurements are not production scalability guarantees.)*
+- **Backend Coverage (JaCoCo):** Local H2 **72.4%** lines (`3467/4787`), **53.4%** branches (`956/1789`); Combined 5-suite CI JaCoCo **84.9%** lines (`4064/4787`), **61.7%** branches (`1103/1789`).
+- **Docker Compose & DR (`ubuntu-latest` CI):** `138.6 RPS` @ 10 concurrency (`0` errors) and `337.3 RPS` @ 50 concurrency (`0` 5xx; Security Redis `429` rate limiting active) on 2 backends; `15.81 s` measured `pg_dump`/`pg_restore` DR recovery; `0` backend Alpine OS HIGH/CRITICAL CVEs (`457 MB`).
 
 ---
 
 ## Current Status & Roadmap
-- **Completed:** Phases 1–4 (3D Twin, Multi-Disaster, Temporal/Replay/Alternate Realities, Heuristic Agents) & Phases 5A–5G (Spring Boot Backend, Auth, Progression, Cloud Saves/Replays/Timelines, Java Optimization Engine, Full-Stack Integration, Security Hardening).
-- **Pending (Phase 6):** PostgreSQL, PostGIS spatial schema, Redis caching/rate-limiting/JWT revocation, and Docker Compose orchestration (pending local disk space & Docker Desktop setup).
-- **Planned (Phase 7):** Python FastAPI + PyTorch AI/RL optimization services.
+- **Completed:** Phases 1–4 (3D Twin, Multi-Disaster, Temporal/Replay/Alternate Realities, Heuristic Agents), Phases 5A–5G (Spring Boot Backend, Auth, Progression, Cloud Saves/Replays/Timelines, Java Optimization Engine, Full-Stack Integration, Security Hardening), and Phases 6A–6G (PostgreSQL 16 + PostGIS 3.4.3, Dual Isolated Redis 7.4.12, Distributed JWT Revocation, 6-Service Docker Compose + Nginx, `pg_dump`/`pg_restore` DR, Combined Coverage, Security & Load Audits).
+- **Planned (Phase 7):** Python FastAPI + PyTorch AI/RL optimization services (versioned integration contract documented in [PHASE7_AI_INTEGRATION_CONTRACT.md](docs/PHASE7_AI_INTEGRATION_CONTRACT.md)).
