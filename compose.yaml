@@ -151,7 +151,7 @@ services:
       REDIS_SECURITY_PASSWORD: ${REDIS_SECURITY_PASSWORD:?REDIS_SECURITY_PASSWORD is required}
       AI_ENGINE_ENABLED: "true"
       AI_ENGINE_URL: http://ai-engine:8090
-      AI_INFERENCE_TIMEOUT_MS: ${AI_INFERENCE_TIMEOUT_MS:-250}
+      AI_INFERENCE_TIMEOUT_MS: ${AI_INFERENCE_TIMEOUT_MS:-1000}
     networks:
       - gateway_net
       - data_net
@@ -204,7 +204,7 @@ services:
       REDIS_SECURITY_PASSWORD: ${REDIS_SECURITY_PASSWORD:?REDIS_SECURITY_PASSWORD is required}
       AI_ENGINE_ENABLED: "true"
       AI_ENGINE_URL: http://ai-engine:8090
-      AI_INFERENCE_TIMEOUT_MS: ${AI_INFERENCE_TIMEOUT_MS:-250}
+      AI_INFERENCE_TIMEOUT_MS: ${AI_INFERENCE_TIMEOUT_MS:-1000}
     networks:
       - gateway_net
       - data_net

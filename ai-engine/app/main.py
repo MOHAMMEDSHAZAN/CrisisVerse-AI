@@ -14,7 +14,9 @@ logger = logging.getLogger("crisisverse.ai")
 app = FastAPI(
     title="CrisisVerse AI Engine",
     version=settings.service_version,
-    description="Deterministic heuristic baseline & PyTorch CPU-ready inference gateway (Phase 7A).",
+    description=(
+        "Deterministic heuristic baseline & PyTorch CPU-ready inference gateway (Phase 7A)."
+    ),
 )
 
 

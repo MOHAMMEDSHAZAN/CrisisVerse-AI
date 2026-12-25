@@ -216,7 +216,7 @@ async function main() {
     }),
   });
   assert.equal(aiRec.status, 200);
-  assert.equal(aiRec.json.source, 'PYTHON_AI_ENGINE');
+  assert.equal(aiRec.json.source, 'PYTHON_AI_ENGINE', `Unexpected AI response: ${JSON.stringify(aiRec.json)}`);
   assert.equal(aiRec.json.fallbackUsed, false);
   assert.equal(aiRec.json.recommendationType, 'HEURISTIC_BASELINE');
   assert.equal(aiRec.json.isTrainedModel, false);

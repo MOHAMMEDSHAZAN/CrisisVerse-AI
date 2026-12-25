@@ -1,4 +1,5 @@
 from typing import Literal
+
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -47,7 +48,9 @@ class ObservationStateV1(BaseModel):
 
     @field_validator("validActionMask")
     @classmethod
-    def ensure_at_least_one_permitted(cls, actions: list[CandidateActionV1]) -> list[CandidateActionV1]:
+    def ensure_at_least_one_permitted(
+        cls, actions: list[CandidateActionV1]
+    ) -> list[CandidateActionV1]:
         if not any(a.permitted for a in actions):
             raise ValueError("validActionMask must contain at least one permitted action")
         return actions
