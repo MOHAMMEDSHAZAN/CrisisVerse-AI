@@ -1,21 +1,19 @@
-# CrisisVerse AI — Python FastAPI & Gymnasium AI Engine
+# CrisisVerse AI — Python FastAPI & Deep RL AI Engine
 
-Headless Gymnasium RL environment (`CrisisVerse-DisasterResponse-v0`) and FastAPI inference gateway (`port 8090`, internal `data_net` only).
+Headless Gymnasium RL environment (`CrisisVerse-DisasterResponse-v0`), FastAPI inference gateway (`port 8090`), and SB3/PyTorch CPU training pipeline.
 
-## Endpoints
-- `GET /api/v1/health` — Liveness probe
-- `GET /api/v1/readiness` — NumPy + CPU-only PyTorch smoke check
-- `GET /api/v1/models` — Active heuristic baseline metadata (`isTrainedRl: false`)
-- `GET /api/v1/environments` — Registered Gymnasium environment metadata (`TRAINING ENVIRONMENT READY`)
-- `POST /api/v1/observations/validate` — Pydantic `ObservationStateV1` validation & NumPy feature summary
-- `POST /api/v1/actions/recommend` — Deterministic heuristic baseline recommendation
+## Dependency Separation
+- `requirements.txt` — Lightweight production FastAPI inference + Gymnasium environment.
+- `requirements-train.txt` — Training-only dependencies (`stable-baselines3==2.6.0`, `sb3-contrib==2.6.0`, `tensorboard==2.18.0`).
 
-## Local Commands
+## Training & Evaluation Commands
 ```bash
 cd ai-engine
 python -m ruff check app tests scripts
 python -m pytest -q
-python scripts/check_environment.py
-python scripts/run_baselines.py --episodes-per-scenario 4 --output-dir artifacts/rl
-python scripts/benchmark_environment.py --steps 500 --output artifacts/rl/environment_benchmarks.json
+python scripts/train_maskable_ppo.py --mode smoke --timesteps 1024 --output-dir artifacts/rl/maskable_ppo
+python scripts/train_ppo.py --mode smoke --timesteps 1024 --output-dir artifacts/rl/ppo
+python scripts/train_dqn.py --mode smoke --timesteps 1024 --output-dir artifacts/rl/dqn
+python scripts/evaluate_models.py --artifacts-root artifacts/rl --episodes-per-scenario 4
+python scripts/benchmark_inference.py --checkpoint artifacts/rl/maskable_ppo/checkpoints/final.zip
 ```
