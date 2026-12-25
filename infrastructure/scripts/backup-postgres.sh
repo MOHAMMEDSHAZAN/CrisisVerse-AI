@@ -59,6 +59,7 @@ mv -n "${DUMP_FILE}.tmp" "${DUMP_FILE}"
 
 END_MS=$(date +%s%3N 2>/dev/null || echo "$(($(date +%s) * 1000))")
 DURATION_MS=$((END_MS - START_MS))
+if [[ "${DURATION_MS}" -lt 1 ]]; then DURATION_MS=1; fi
 SIZE_BYTES=$(wc -c < "${DUMP_FILE}" | tr -d '[:space:]')
 SHA256_SUM="$(sha256sum "${DUMP_FILE}" | awk '{print $1}')"
 

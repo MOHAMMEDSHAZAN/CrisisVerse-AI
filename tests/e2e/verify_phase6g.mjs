@@ -18,6 +18,7 @@ async function registerViaUi(page, username, displayName, password) {
 
 async function loginViaUi(page, username, displayName, password) {
   await page.getByRole('button', { name: /Sign In \/ Register/i }).click();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).first().click();
   await page.getByLabel(/Username or Email/i).fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.locator('form').getByRole('button', { name: 'Sign In' }).click();

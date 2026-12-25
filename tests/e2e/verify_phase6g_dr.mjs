@@ -286,7 +286,7 @@ async function main() {
   );
   console.log(backupOut.trim());
   const dumpFile = backupOut.match(/file=(\S+)/)[1];
-  const backupDurationMs = Number(backupOut.match(/durationMs=(\d+)/)[1]);
+  const backupDurationMs = Number(backupOut.match(/durationMs=(-?\d+)/)[1]);
   const backupSizeBytes = Number(backupOut.match(/sizeBytes=(\d+)/)[1]);
 
   const verifyOut = execSync(
