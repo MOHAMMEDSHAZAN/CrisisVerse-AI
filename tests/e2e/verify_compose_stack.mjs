@@ -181,8 +181,7 @@ async function main() {
       }),
     );
   }
-  dc('start backend-a');
-  dc('wait backend-a');
+  dc('up -d --wait backend-a');
 
   console.log('=== 4. Persistence Across Container Restarts (Without Deleting Volumes) ===');
   dc('restart postgres-postgis backend-a backend-b');
