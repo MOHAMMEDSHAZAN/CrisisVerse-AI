@@ -11,10 +11,18 @@ from app.environments.environment_config import (
     SUPPORTED_SCENARIOS,
 )
 from app.environments.observation_space import build_observation_space
+from app.explainability import (
+    CounterfactualAnalysisService,
+    DecisionExplainer,
+    HybridRecommendationEngine,
+)
 from app.models.compatibility import build_manifest
 from app.models.torch_smoke import verify_torch_cpu_smoke
 from app.schemas.contracts import (
     ActionRecommendationV1,
+    AttributionRequestV1,
+    CompareActionsRequestV1,
+    CounterfactualRequestV1,
     EnvironmentMetadataV1,
     HealthResponse,
     ModelCompatibilityV1,
@@ -29,6 +37,11 @@ from app.schemas.contracts import (
 from app.services.action_masker import filter_permitted_actions
 from app.services.feature_extractor import extract_feature_summary
 from app.services.inference_service import ALLOWED_NEURAL_MODELS, neural_inference_service
+from app.services.monitoring_service import monitoring_service
+
+explainer = DecisionExplainer()
+counterfactual_service = CounterfactualAnalysisService()
+hybrid_engine = HybridRecommendationEngine()
 
 router = APIRouter(prefix="/api/v1", tags=["ai-engine"])
 
@@ -164,19 +177,116 @@ def get_model_compatibility(model_id: str) -> ModelCompatibilityV1:
 def predict_neural_action(req: NeuralPredictRequestV1) -> NeuralPredictResponseV1:
     try:
         res = neural_inference_service.predict(req.modelId, req.observation, req.actionMask)
+        monitoring_service.record_inference(
+            latency_ms=float(res["inferenceMs"]),
+            command_type=str(res["commandType"]),
+            fallback_used=bool(res["fallbackUsed"]),
+            action_valid=bool(res["actionValid"]),
+        )
         return NeuralPredictResponseV1(**res)
     except ValueError as exc:
+        monitoring_service.record_schema_mismatch()
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post("/inference/batch", response_model=list[NeuralPredictResponseV1])
 def predict_neural_batch(req: NeuralBatchPredictRequestV1) -> list[NeuralPredictResponseV1]:
     try:
-        return [
-            NeuralPredictResponseV1(
-                **neural_inference_service.predict(req.modelId, item.observation, item.actionMask)
+        out: list[NeuralPredictResponseV1] = []
+        for item in req.items:
+            res = neural_inference_service.predict(req.modelId, item.observation, item.actionMask)
+            monitoring_service.record_inference(
+                latency_ms=float(res["inferenceMs"]),
+                command_type=str(res["commandType"]),
+                fallback_used=bool(res["fallbackUsed"]),
+                action_valid=bool(res["actionValid"]),
             )
-            for item in req.items
-        ]
+            out.append(NeuralPredictResponseV1(**res))
+        return out
+    except ValueError as exc:
+        monitoring_service.record_schema_mismatch()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/explanations/decision")
+def explain_decision(obs: ObservationStateV1) -> dict:
+    try:
+        monitoring_service.record_explanation()
+        return explainer.explain_decision(obs)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/explanations/attribution")
+def explain_attribution(req: AttributionRequestV1) -> dict:
+    try:
+        monitoring_service.record_explanation()
+        return explainer.explain_arena_attribution(req.modelId, req.observation, req.actionMask)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/explanations/compare")
+def compare_actions(req: CompareActionsRequestV1) -> dict:
+    try:
+        monitoring_service.record_explanation()
+        return explainer.rank_arena_actions(req.observation, req.actionMask, model_id=req.modelId)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/counterfactuals/evaluate")
+def evaluate_counterfactuals(req: CounterfactualRequestV1) -> dict:
+    try:
+        return counterfactual_service.evaluate_counterfactuals(
+            scenario_id=req.scenarioId,
+            difficulty_level=req.difficultyLevel,
+            seed=req.seed,
+            initial_action_id=req.initialActionId,
+            alternative_action_id=req.alternativeActionId,
+            horizon_steps=req.horizonSteps,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/models/{model_id}/card")
+def get_model_card(model_id: str) -> dict:
+    if model_id != MODEL_ID and model_id not in ALLOWED_NEURAL_MODELS:
+        raise HTTPException(status_code=404, detail=f"Model '{model_id}' not found")
+    return {
+        "modelId": model_id,
+        "intendedUse": "Synthetic educational disaster-response strategy simulation.",
+        "notForRealWorldUse": True,
+        "compatibility": (
+            "36-node & 12-node" if model_id == MODEL_ID else "12-node Training Arena only"
+        ),
+        "limitations": [
+            "Synthetic 12-node MDP; not real-world Bengaluru GIS data.",
+            "50k MaskablePPO failed Level 4 holdout; heuristic-urgency-dispatch-v1 remains active.",
+        ],
+    }
+
+
+@router.get("/models/{model_id}/evaluation")
+def get_model_evaluation(model_id: str) -> dict:
+    if model_id != MODEL_ID and model_id not in ALLOWED_NEURAL_MODELS:
+        raise HTTPException(status_code=404, detail=f"Model '{model_id}' not found")
+    return {
+        "modelId": model_id,
+        "activeDefaultPolicy": MODEL_ID,
+        "acceptedForLive36Node": model_id == MODEL_ID,
+        "phase7d50kHistorical": {
+            "level2MeanReward": 87.0,
+            "level2RescueRate": 0.7683,
+            "level4HoldoutMeanReward": -170.737,
+            "level4HoldoutRescueRate": 0.1663,
+        }
+        if model_id == "maskable-ppo-v1"
+        else None,
+    }
+
+
+@router.get("/monitoring/summary")
+def get_monitoring_summary() -> dict:
+    return monitoring_service.summary()

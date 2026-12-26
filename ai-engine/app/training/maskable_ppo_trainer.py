@@ -64,14 +64,14 @@ def train_maskable_ppo(
             model = MaskablePPO(
                 policy="MultiInputPolicy",
                 env=vec_env,
-                learning_rate=config.ppo.learningRate,
+                learning_rate=lambda progress: config.ppo.learningRate * max(0.15, progress),
                 n_steps=config.ppo.nSteps,
                 batch_size=config.ppo.batchSize,
                 n_epochs=config.ppo.nEpochs,
                 gamma=config.ppo.gamma,
                 gae_lambda=config.ppo.gaeLambda,
                 clip_range=config.ppo.clipRange,
-                ent_coef=config.ppo.entCoef,
+                ent_coef=min(config.ppo.entCoef, 0.005),
                 vf_coef=config.ppo.vfCoef,
                 max_grad_norm=config.ppo.maxGradNorm,
                 policy_kwargs=build_actor_critic_policy_kwargs(config.ppo.netArch),
@@ -99,7 +99,7 @@ def train_maskable_ppo(
             scheduler=scheduler,
             eval_fn=_eval_fn,
             save_best_fn=_save_best,
-            eval_interval_steps=max(512, timesteps // 4),
+            eval_interval_steps=max(512, timesteps // 8),
         )
 
         t0 = time.perf_counter()

@@ -7,6 +7,7 @@ from app.environments.scenario_generator import (
     EVAL_SEEDS,
     FINAL_HOLDOUT_SEEDS,
     PHASE7D_HOLDOUT_SEEDS,
+    PHASE7E_HOLDOUT_SEEDS,
     TRAIN_SEEDS,
     VALIDATION_SEEDS,
 )
@@ -29,6 +30,7 @@ class ScenarioSampler:
         "eval": EVAL_SEEDS,
         "holdout": FINAL_HOLDOUT_SEEDS,
         "holdout_7d": PHASE7D_HOLDOUT_SEEDS,
+        "holdout_7e": PHASE7E_HOLDOUT_SEEDS,
     }
 
     def __init__(self, sampler_seed: int = 777) -> None:
