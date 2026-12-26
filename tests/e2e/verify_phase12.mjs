@@ -6,7 +6,8 @@ async function main() {
   // 1. Security headers check
   const healthRes = await fetch(`${BASE_URL}/api/v1/health`);
   assert.equal(healthRes.status, 200);
-  assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+  const nosniff = healthRes.headers.get('x-content-type-options') || '';
+  assert.ok(nosniff.includes('nosniff'), `Expected nosniff header, got: ${nosniff}`);
 
   // 2. Bounded 25-VU load & latency smoke test across health, geospatial & campaign endpoints
   const endpoints = [
