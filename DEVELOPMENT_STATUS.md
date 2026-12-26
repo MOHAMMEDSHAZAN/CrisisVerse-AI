@@ -1,12 +1,16 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 9 (9A–9E) — Graph Neural Networks, Multi-Agent RL, Predictive Forecasting & Autonomous Command  
-**Phase Status:** Implemented & Verifying (PR #13 + 10-Job CI + `verify_phase9.mjs`)  
+**Current Phase:** Phase 10 (10A–10E) — Real-Time Multiplayer, Authoritative Sync, Rankings & Tournaments  
+**Phase Status:** Implemented & Verifying (PR #14 + 10-Job CI + `verify_phase10.mjs`)  
 **Last Updated:** 2026-12-26  
 
 ---
 
-## 0H. Phase 9 (9A–9E) Progress
+## 0I. Phase 10 (10A–10E) Progress
+- **10A WebSocket & Rooms:** Added `spring-boot-starter-websocket`, `/ws/multiplayer` with single-use connection tickets, `V10__multiplayer_rankings_tournaments.sql`, and `/api/v1/multiplayer/rooms/**`.
+- **10B–10E Authoritative Sync, Rankings & UI:** Added `MultiplayerService` (idempotent `commandId`, `expectedServerTick`, SHA-256 state checksums, `verified_match_results`, Elo `player_ratings`, single-elimination `tournaments`), `MultiplayerModal.tsx`, `Phase10MultiplayerTests.java`, `phase10Multiplayer.test.ts`, and `verify_phase10.mjs`.
+
+## 0H. Phase 9 (9A–9E) Progress (Merged `3b85d47`)
 - **9A GNN (`ai-engine/app/gnn/`):** Added `GraphObservationV2`, `GraphActionV2`, `VariableGraphEncoder`, and permutation-invariant `LightweightMessagePassingGNN` (`gnn-edge-sage-v1`) supporting 12, 36, and 42-node graphs.
 - **9B MARL (`ai-engine/app/marl/`):** Added 5-role `MultiAgentCrisisEnv` with deterministic conflict resolution and `CentralizedStrategicCoordinator`.
 - **9C Forecasting (`ai-engine/app/forecasting/`):** Added `DisasterForecasterService` (`persistence-v1`, `moving-average-v1`, `temporal-gru-v1`, `q10`–`q90` intervals, educational disclaimer).

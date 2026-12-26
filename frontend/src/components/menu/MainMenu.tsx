@@ -308,6 +308,18 @@ export function MainMenu() {
               <span className="text-[10px] text-purple-300">GNN · MARL · FORECAST</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => setModal('MULTIPLAYER')}
+              className="flex cursor-pointer items-center justify-between rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2.5 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25"
+            >
+              <span className="flex items-center gap-2">
+                <Swords className="h-4 w-4 text-cyan-300" />
+                Multiplayer Command
+              </span>
+              <span className="text-[10px] text-cyan-300">CO-OP · ELO · TOURNAMENT</span>
+            </button>
+
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
