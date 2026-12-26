@@ -296,6 +296,18 @@ export function MainMenu() {
               </button>
             </div>
 
+            <button
+              type="button"
+              onClick={() => setModal('ADVANCED_AI_LAB')}
+              className="flex cursor-pointer items-center justify-between rounded-xl border border-purple-500/40 bg-purple-500/15 px-4 py-2.5 text-xs font-bold text-purple-200 hover:bg-purple-500/25"
+            >
+              <span className="flex items-center gap-2">
+                <Cpu className="h-4 w-4 text-purple-300" />
+                Advanced AI Lab
+              </span>
+              <span className="text-[10px] text-purple-300">GNN · MARL · FORECAST</span>
+            </button>
+
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"

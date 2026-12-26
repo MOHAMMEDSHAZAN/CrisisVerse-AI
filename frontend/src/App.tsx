@@ -32,6 +32,11 @@ const BengaluruDigitalTwinView = lazy(() =>
     default: m.BengaluruDigitalTwinView,
   })),
 );
+const AdvancedAiLabModal = lazy(() =>
+  import('@/features/advanced-ai/AdvancedAiLabModal').then((m) => ({
+    default: m.AdvancedAiLabModal,
+  })),
+);
 const AlgorithmLabModal = lazy(() =>
   import('@/components/modals/AlgorithmLabModal').then((m) => ({ default: m.AlgorithmLabModal })),
 );
@@ -123,6 +128,9 @@ export function App() {
         </main>
       )}
       <CampaignModal />
+      <Suspense fallback={null}>
+        <AdvancedAiLabModal />
+      </Suspense>
       <SandboxModal />
       <ChampionshipModal />
       <AuthModal open={modal === 'AUTH'} onClose={() => setModal(null)} />

@@ -25,6 +25,7 @@ export type AppModal =
   | 'SECURITY_SESSIONS'
   | 'TRAINING_ARENA'
   | 'XAI_LAB'
+  | 'ADVANCED_AI_LAB'
   | null;
 
 interface AppStore {
