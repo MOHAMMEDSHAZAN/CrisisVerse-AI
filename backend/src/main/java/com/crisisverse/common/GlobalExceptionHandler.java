@@ -7,6 +7,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.orm.jpa.JpaSystemException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
@@ -60,7 +62,12 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
-    @ExceptionHandler({OptimisticLockingFailureException.class, DataIntegrityViolationException.class})
+    @ExceptionHandler({
+        OptimisticLockingFailureException.class,
+        DataIntegrityViolationException.class,
+        TransactionSystemException.class,
+        JpaSystemException.class
+    })
     public ProblemDetail handleOptimisticLock(RuntimeException ex) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, "Concurrent update conflict; please retry.");

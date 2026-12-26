@@ -42,6 +42,8 @@ public class RateLimitPolicyRegistry {
             new RateLimitPolicy("TIMELINE_UPLOAD", 45, 0.75, 120, false);
     public static final RateLimitPolicy AI_RECOMMEND =
             new RateLimitPolicy("AI_RECOMMEND", 90, 1.5, 120, false);
+    public static final RateLimitPolicy AI_EXPLAIN =
+            new RateLimitPolicy("AI_EXPLAIN", 30, 0.5, 120, true);
 
     public static final RateLimitPolicy API_GENERAL =
             new RateLimitPolicy("API_GENERAL", 240, 4.0, 120, false);
@@ -65,6 +67,7 @@ public class RateLimitPolicyRegistry {
             if ("/api/v1/replays".equals(uri)) return REPLAY_UPLOAD;
             if ("/api/v1/timelines".equals(uri)) return TIMELINE_UPLOAD;
             if ("/api/v1/ai/recommend".equals(uri) || "/api/v1/ai/inference/predict".equals(uri)) return AI_RECOMMEND;
+            if (uri.startsWith("/api/v1/ai/explanations/") || uri.startsWith("/api/v1/ai/counterfactuals/")) return AI_EXPLAIN;
         }
         if ("PUT".equalsIgnoreCase(method) && uri.startsWith("/api/v1/saves/")) {
             return SAVE_UPLOAD;
