@@ -1,12 +1,16 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 10 (10A–10E) — Real-Time Multiplayer, Authoritative Sync, Rankings & Tournaments  
-**Phase Status:** Implemented & Verifying (PR #14 + 10-Job CI + `verify_phase10.mjs`)  
+**Current Phase:** Phase 11 (11A–11E) — Android Application, Mobile UX, Offline Sync & APK CI  
+**Phase Status:** Implemented & Verifying (PR #15 + `android-ci.yml` + 10-Job CI)  
 **Last Updated:** 2026-12-26  
 
 ---
 
-## 0I. Phase 10 (10A–10E) Progress
+## 0J. Phase 11 (11A–11E) Progress
+- **11A–11C Android Native & Security:** Added `android/` Kotlin/Gradle project (`com.crisisverse.ai`, `minSdk=26`, `targetSdk=35`, `MainActivity.kt`, `CrisisVerseBridge.kt`, `SecureTokenStore.kt`, `CrisisVerseBridgeTest.kt`, `network_security_config.xml`).
+- **11D–11E Mobile Sync & CI:** Added `mobilePlatform.ts`, `offlineSyncQueue.ts`, `phase11Mobile.test.ts`, `verify_phase11.mjs`, and `.github/workflows/android-ci.yml` (`lintDebug`, `testDebugUnitTest`, `assembleDebug`, `bundleRelease`, SHA-256).
+
+## 0I. Phase 10 (10A–10E) Progress (Merged `1126cb8`, Tagged `v0.10.0`)
 - **10A WebSocket & Rooms:** Added `spring-boot-starter-websocket`, `/ws/multiplayer` with single-use connection tickets, `V10__multiplayer_rankings_tournaments.sql`, and `/api/v1/multiplayer/rooms/**`.
 - **10B–10E Authoritative Sync, Rankings & UI:** Added `MultiplayerService` (idempotent `commandId`, `expectedServerTick`, SHA-256 state checksums, `verified_match_results`, Elo `player_ratings`, single-elimination `tournaments`), `MultiplayerModal.tsx`, `Phase10MultiplayerTests.java`, `phase10Multiplayer.test.ts`, and `verify_phase10.mjs`.
 

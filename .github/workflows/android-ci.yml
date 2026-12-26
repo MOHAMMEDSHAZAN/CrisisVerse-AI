@@ -1,0 +1,69 @@
+name: CrisisVerse Android CI
+
+on:
+  push:
+    branches: [main, 'feature/**']
+    paths:
+      - 'android/**'
+      - 'frontend/**'
+      - '.github/workflows/android-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'frontend/**'
+      - '.github/workflows/android-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  android-build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build Frontend Assets for Android WebView
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../android/app/src/main/assets/public
+          cp -r dist/* ../android/app/src/main/assets/public/
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Run Android Lint, Kotlin Unit Tests & Build Debug APK + Release AAB
+        working-directory: android
+        run: |
+          gradle lintDebug testDebugUnitTest assembleDebug bundleRelease --no-daemon
+
+      - name: Generate Artifact SHA-256 Checksums
+        working-directory: android
+        run: |
+          sha256sum app/build/outputs/apk/debug/app-debug.apk > app/build/outputs/apk/debug/app-debug.apk.sha256
+          sha256sum app/build/outputs/bundle/release/app-release.aab > app/build/outputs/bundle/release/app-release.aab.sha256
+          cat app/build/outputs/apk/debug/app-debug.apk.sha256
+          cat app/build/outputs/bundle/release/app-release.aab.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crisisverse-android-artifacts
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/bundle/release/app-release.aab.sha256
+          retention-days: 14
