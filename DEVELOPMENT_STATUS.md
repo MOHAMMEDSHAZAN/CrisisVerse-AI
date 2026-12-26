@@ -1,12 +1,17 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 13 (13A–13E) — Final Deployment, Playable Prototype, Android Release & Portfolio (`v1.0.0`)  
-**Phase Status:** Implemented & Verifying (PR #17 + 10-Job CI + Android CI + `verify_phase13.mjs`)  
+**Current Phase:** Phase 14 (14A–14G) — Product Polish, Live Validation & Portfolio Finalization (`v1.1.0`)  
+**Phase Status:** Implemented & Verifying (PR #18 + 10-Job CI + Android CI + GitHub Pages + `verify_phase14.mjs`)  
 **Last Updated:** 2026-12-26  
 
 ---
 
-## 0L. Phase 13 (13A–13E) Progress
+## 0M. Phase 14 (14A–14G) Progress
+- **14A Live GitHub Pages Validation:** Enabled GitHub Pages workflow deployment (`https://mohammedshazan.github.io/CrisisVerse-AI/`), added `STATIC_DEMO` runtime detection in `useBackendHealth.ts`, `ConnectionBadge.tsx`, and `App.tsx`.
+- **14B–14D Polish & Regression:** Added `TacticalLoadingScreen.tsx`, ambient synth toggle in `audioManager.ts`, live `GFX` + `FPS` telemetry pill in `TacticalHud.tsx`, updated `MainMenu.tsx` module cards, bumped Android to `1.1.0` (`versionCode = 1100`), and added `phase14Polish.test.ts` + `tests/e2e/verify_phase14.mjs`.
+- **14E–14F Portfolio:** Updated `README.md` with live Pages & APK badges and added `docs/LINKEDIN_AND_STAR_PORTFOLIO.md` and `CHANGELOG.md` `v1.1.0`.
+
+## 0L. Phase 13 (13A–13E) Progress (Merged `793a60c`, Tagged `v1.0.0`)
 - **13A–13B Cloud Deployment & Static Demo:** Added `.env.production.example`, `.github/workflows/pages-demo.yml` (static WebGL guest demo), `HOSTING_FEASIBILITY_REPORT.md`, and `PRODUCTION_DEPLOYMENT_GUIDE.md`; upgraded all GitHub Actions workflows (`checkout@v7`, `setup-node@v7`, `setup-java@v6`, `setup-python@v7`, `upload-artifact@v7`, `download-artifact@v8`, `setup-gradle@v6`) and pinned `maven-dependency-plugin:3.8.1` in `Combined Backend JaCoCo Coverage`.
 - **13C Android Release Metadata:** Bumped `android/app/build.gradle.kts` to `versionCode = 1000`, `versionName = "1.0.0"` and documented sideloading in `FINAL_ANDROID_RELEASE_GUIDE.md`.
 - **13D–13E Portfolio Docs & Verification:** Rewrote `README.md`, added `CHANGELOG.md`, `FINAL_*_REPORT.md`, `RESUME_PROJECT_DESCRIPTIONS.md`, `TECHNICAL_INTERVIEW_GUIDE.md`, `DEMO_VIDEO_SCRIPT.md`, `USER_GUIDE.md`, `KNOWN_LIMITATIONS.md`, `RELEASE_CHECKLIST.md`, and `tests/e2e/verify_phase13.mjs`.

@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiRequest } from '@/api/apiClient';
 
-export type BackendConnectionState = 'CONNECTING' | 'ONLINE' | 'DEGRADED' | 'OFFLINE';
+export type BackendConnectionState =
+  'CONNECTING' | 'ONLINE' | 'DEGRADED' | 'OFFLINE' | 'STATIC_DEMO';
+
+export function isStaticDemoRuntime(): boolean {
+  if (import.meta.env.VITE_DEMO_MODE === 'static-guest') return true;
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) return true;
+  return false;
+}
 
 export interface BackendHealthStatus {
   state: BackendConnectionState;
@@ -11,7 +18,10 @@ export interface BackendHealthStatus {
 }
 
 export function useBackendHealth(): BackendHealthStatus {
-  const [state, setState] = useState<BackendConnectionState>('CONNECTING');
+  const isStaticDemo = isStaticDemoRuntime();
+  const [state, setState] = useState<BackendConnectionState>(
+    isStaticDemo ? 'STATIC_DEMO' : 'CONNECTING',
+  );
   const [lastCheckedIso, setLastCheckedIso] = useState<string | null>(null);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const failureCountRef = useRef(0);
@@ -48,6 +58,9 @@ export function useBackendHealth(): BackendHealthStatus {
   }, []);
 
   useEffect(() => {
+    if (isStaticDemo) {
+      return;
+    }
     let active = true;
     const scheduleNext = () => {
       if (!active) return;
@@ -79,7 +92,7 @@ export function useBackendHealth(): BackendHealthStatus {
       if (timerRef.current) clearTimeout(timerRef.current);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [checkHealth]);
+  }, [checkHealth, isStaticDemo]);
 
   const reconnect = useCallback(() => {
     setState('CONNECTING');

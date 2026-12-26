@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -56,6 +56,8 @@ export function TacticalHud() {
 
   const setScreen = useAppStore((s) => s.setScreen);
   const setModal = useAppStore((s) => s.setModal);
+  const settings = useAppStore((s) => s.settings);
+  const updateSettings = useAppStore((s) => s.updateSettings);
 
   const competitiveMode = useSimulationStore((s) => s.competitiveMode);
   const opponentStrategy = useSimulationStore((s) => s.opponentStrategy);
@@ -65,6 +67,30 @@ export function TacticalHud() {
 
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
+  const [fps, setFps] = useState<number>(60);
+
+  useEffect(() => {
+    let frames = 0;
+    let last = performance.now();
+    let rafId = 0;
+    const tick = (now: number) => {
+      frames += 1;
+      if (now - last >= 1000) {
+        setFps(Math.round((frames * 1000) / (now - last)));
+        frames = 0;
+        last = now;
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const cycleGraphicsQuality = () => {
+    const order = ['LOW', 'MEDIUM', 'HIGH'] as const;
+    const idx = order.indexOf(settings.graphicsQuality);
+    updateSettings({ graphicsQuality: order[(idx + 1) % order.length] });
+  };
 
   const isRunning = gameState.phase === 'ACTIVE';
   const tasks = gameState.tasks ?? [];
@@ -135,6 +161,14 @@ export function TacticalHud() {
           <div className="font-mono-telemetry rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-slate-100">
             {Math.floor(remainingSec / 60)}:{String(remainingSec % 60).padStart(2, '0')} LEFT
           </div>
+          <button
+            type="button"
+            onClick={cycleGraphicsQuality}
+            title="Cycle 3D Graphics Quality (LOW / MEDIUM / HIGH)"
+            className="font-mono-telemetry cursor-pointer rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-cyan-300 hover:border-cyan-500/60"
+          >
+            GFX: {settings.graphicsQuality} · {fps} FPS
+          </button>
         </div>
 
         {/* Speed & System Controls */}
