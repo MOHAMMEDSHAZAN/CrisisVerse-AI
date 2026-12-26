@@ -26,6 +26,7 @@ export type AppModal =
   | 'TRAINING_ARENA'
   | 'XAI_LAB'
   | 'ADVANCED_AI_LAB'
+  | 'MULTIPLAYER'
   | null;
 
 interface AppStore {
