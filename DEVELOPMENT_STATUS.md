@@ -1,12 +1,18 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 7E — Explainable AI, Hybrid Decision Intelligence, RL Optimization & MLOps  
-**Phase Status:** Implemented & Verifying (PR #11 + 10-Job CI + Controlled Phase 7E Experiment)  
+**Current Phase:** Phase 8 (8A–8E) — Bengaluru Geospatial Digital Twin, Disaster Simulation & Intelligent Routing  
+**Phase Status:** Implemented & Verifying (PR #12 + 10-Job CI + `verify_phase8.mjs`)  
 **Last Updated:** 2026-12-26  
 
 ---
 
-## 0F. Phase 7E Progress
+## 0G. Phase 8 (8A–8E) Progress
+- **8A Geospatial Foundation:** Added bounded Indiranagar–Ulsoor dataset (`bengaluru-indiranagar-v1`: `42` nodes, `71` segments, `56` buildings, `5` facilities, `3` zones, `ODbL-1.0` attribution), `scripts/fetch_bengaluru_osm.py`, PostGIS `V9__bengaluru_buildings_schema.sql`, and `/api/v1/geospatial/**` REST APIs.
+- **8B Bengaluru 3D Digital Twin:** Added `BengaluruDigitalTwinCanvas.tsx` (Three.js `InstancedMesh` buildings, road network, Ulsoor Lake, parks, day/night lighting, rain, camera presets) and offline MapLibre GL JS `BengaluruMinimap.tsx`.
+- **8C–8D Disasters & Routing:** Added 5 deterministic Bengaluru scenarios (`bengaluruSimulationEngine.ts`), `bengaluruRouter.ts` (Dijkstra, A*, Bidirectional A*, detours), and Java `BengaluruGeospatialService` reusing `DijkstraRouter`, `AStarRouter`, `HungarianAssigner`, `DinicMaxFlowSolver`, and `EmergencyTaskScheduler`.
+- **8E Gameplay & Verification:** Integrated `BengaluruDigitalTwinView.tsx` into `MainMenu.tsx` (`BENGALURU_TWIN`), added `phase8Bengaluru.test.ts`, `BengaluruGeospatialTests.java`, and `tests/e2e/verify_phase8.mjs`.
+
+## 0F. Phase 7E Progress (Merged `11306a3`, Tagged `v0.7.0`)
 - **Regression Diagnosis & RL Optimization:** Diagnosed Phase 7D `50k` regression (`final.zip` vs `best_val.zip` peak at `25k` steps, coarse `timesteps // 4` validation cadence, constant LR). Updated `evaluate_models.py` to prefer `best_val.zip`, added linear LR decay + `timesteps // 8` cadence + capped `ent_coef <= 0.005` in `maskable_ppo_trainer.py`, and reserved untouched `PHASE7E_HOLDOUT_SEEDS` (`6000..6049`).
 - **Explainable AI & Counterfactuals:** Added `DecisionExplainer`, `ExplanationValidator`, `FeatureAttributionService` (action-masked grouped ablation), `ActionRankingService` (top-5 valid actions), `CounterfactualAnalysisService` (isolated 12-node MDP rollouts up to 25 steps), and `HybridRecommendationEngine` (retaining `heuristic-urgency-dispatch-v1` default with explicit `HEURISTIC_FALLBACK`).
 - **MLOps, Optimization & Monitoring:** Extended `ModelRegistry` lifecycle (`EXPERIMENTAL`..`ACTIVE`/`RETIRED` + `rollback()`), added `model_optimizer.py` (`no_grad`, `inference_mode`, dynamic int8 quantization benchmarks), `AiMonitoringService` (`/api/v1/monitoring/summary`), and model card/evaluation endpoints.
