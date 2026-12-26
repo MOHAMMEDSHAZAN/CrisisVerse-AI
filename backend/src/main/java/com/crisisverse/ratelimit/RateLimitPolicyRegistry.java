@@ -64,7 +64,7 @@ public class RateLimitPolicyRegistry {
             if ("/api/v1/saves".equals(uri)) return SAVE_UPLOAD;
             if ("/api/v1/replays".equals(uri)) return REPLAY_UPLOAD;
             if ("/api/v1/timelines".equals(uri)) return TIMELINE_UPLOAD;
-            if ("/api/v1/ai/recommend".equals(uri)) return AI_RECOMMEND;
+            if ("/api/v1/ai/recommend".equals(uri) || "/api/v1/ai/inference/predict".equals(uri)) return AI_RECOMMEND;
         }
         if ("PUT".equalsIgnoreCase(method) && uri.startsWith("/api/v1/saves/")) {
             return SAVE_UPLOAD;

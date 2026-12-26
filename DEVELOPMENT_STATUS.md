@@ -1,12 +1,18 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 7C — Deep Reinforcement Learning, Neural Training & Model Evaluation  
-**Phase Status:** Implemented (Pending PR #9 10-Job CI & Bounded CPU Pilot Training)  
-**Last Updated:** 2026-12-25  
+**Current Phase:** Phase 7D — Extended Reinforcement Learning, Human vs Trained AI Arena & Experimental Neural Inference  
+**Phase Status:** Implemented & Locally Verified (Pending PR #10 10-Job CI, E2E & Extended Training)  
+**Last Updated:** 2026-12-26  
 
 ---
 
-## 0D. Phase 7C Progress
+## 0E. Phase 7D Progress
+- **Failure Analysis & Curriculum:** Added [NEURAL_AGENT_FAILURE_ANALYSIS.md](file:///c:/Users/moham/OneDrive/Desktop/Game/docs/NEURAL_AGENT_FAILURE_ANALYSIS.md), reserved untouched `PHASE7D_HOLDOUT_SEEDS` (`5000..5049`), added `upward_probe_probability=0.15` to `CurriculumScheduler`, and implemented experimental `run_masked_dqn_prototype` (`masked_dqn_trainer.py`).
+- **Model Compatibility & Neural Inference:** Added `ModelCompatibilityManifest`, `validate_arena_observation`, `NeuralInferenceService` (allowlist, LRU cache, SHA-256 verification, explicit `NEURAL_MODEL_UNAVAILABLE` fallback), and FastAPI `/api/v1/models/{id}/compatibility`, `/api/v1/inference/predict`, `/api/v1/inference/batch`.
+- **Java Spring Boot & Persistence:** Added Flyway `V7__championship_sessions.sql`, `ChampionshipSession`, `ChampionshipSessionService`, `/api/v1/ai/models`, `/api/v1/ai/inference/predict`, `/api/v1/ai/championship/sessions` (owner-scoped, duplicate-completion `409 Conflict`).
+- **Frontend 12-Node Training Arena:** Implemented `trainingArenaEngine.ts`, `TrainingArenaModal.tsx` (Human vs AI, Spectator Mode, Decision Comparison log, Replay export, `MIXED-POLICY MATCH` / `NEURAL_MODEL_UNAVAILABLE` badges), and `verify_phase7d.mjs`.
+
+## 0D. Phase 7C Progress (Merged `a66ca00`)
 - **Neural Training Stack (`ai-engine/requirements-train.txt`):** Separated training dependencies (`torch==2.5.1+cpu`, `stable-baselines3==2.4.0`, `sb3-contrib==2.4.0`, `tensorboard==2.18.0`) from lightweight inference dependencies (`requirements.txt`).
 - **Networks & Trainers:** Implemented `CrisisVerseDictExtractor` (`app/networks/feature_encoder.py`) with masked entity padding, `train_ppo` (`ppo_trainer.py`), `train_maskable_ppo` (`maskable_ppo_trainer.py`, primary candidate), and `train_dqn` (`dqn_trainer.py`).
 - **Curriculum, Checkpoints & Registry:** Added validation-gated `CurriculumScheduler`, SHA-256 `CheckpointManager`, versioned `ModelRegistry` (`UNTRAINED`..`APPROVED_FOR_EXPERIMENTAL_USE`), `FINAL_HOLDOUT_SEEDS` (`4000..4049`), and bounded `rl-training.yml` workflow.

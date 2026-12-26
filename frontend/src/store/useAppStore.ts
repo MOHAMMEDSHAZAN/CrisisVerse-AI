@@ -23,6 +23,7 @@ export type AppModal =
   | 'CLOUD_TIMELINES'
   | 'SPATIAL_LAB'
   | 'SECURITY_SESSIONS'
+  | 'TRAINING_ARENA'
   | null;
 
 interface AppStore {

@@ -23,13 +23,17 @@ on:
           - pilot
           - extended
       timesteps:
-        description: 'Total timesteps (capped at 100000)'
+        description: 'Total timesteps (capped at 250000)'
         required: true
-        default: '25000'
+        default: '50000'
       seed:
         description: 'Deterministic training seed'
         required: true
         default: '1001'
+      eval_only:
+        description: 'Skip training and run evaluation only'
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -55,8 +59,13 @@ jobs:
           MODE: ${{ inputs.training_mode }}
           STEPS_INPUT: ${{ inputs.timesteps }}
           SEED_INPUT: ${{ inputs.seed }}
+          EVAL_ONLY: ${{ inputs.eval_only }}
         run: |
-          STEPS=$(python -c "v=int('${STEPS_INPUT}'); print(min(max(v, 512), 100000))")
+          if [ "$EVAL_ONLY" = "true" ]; then
+            echo "Skipping training (eval_only=true)"
+            exit 0
+          fi
+          STEPS=$(python -c "v=int('${STEPS_INPUT}'); print(min(max(v, 512), 250000))")
           SEED=$(python -c "print(max(1, int('${SEED_INPUT}')))")
           if [ "$ALGO" = "all" ] || [ "$ALGO" = "maskable_ppo" ]; then
             python scripts/train_maskable_ppo.py --mode "$MODE" --timesteps "$STEPS" --seed "$SEED" --output-dir artifacts/rl/maskable_ppo

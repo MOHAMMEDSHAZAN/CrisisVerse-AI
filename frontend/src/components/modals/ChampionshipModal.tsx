@@ -130,7 +130,15 @@ export function ChampionshipModal() {
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setModal('TRAINING_ARENA')}
+            className="flex cursor-pointer items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20"
+          >
+            <Bot className="h-4 w-4" />
+            Launch 12-Node Training Arena (Neural AI & Spectator)
+          </button>
           <button
             type="button"
             onClick={handleLaunch}
