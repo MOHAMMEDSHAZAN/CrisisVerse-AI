@@ -1,12 +1,16 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 11 (11A–11E) — Android Application, Mobile UX, Offline Sync & APK CI  
-**Phase Status:** Implemented & Verifying (PR #15 + `android-ci.yml` + 10-Job CI)  
+**Current Phase:** Phase 12 (12A–12E) — Production Security Hardening, Performance, Observability & Regression  
+**Phase Status:** Implemented & Verifying (PR #16 + 10-Job CI + `verify_phase12.mjs`)  
 **Last Updated:** 2026-12-26  
 
 ---
 
-## 0J. Phase 11 (11A–11E) Progress
+## 0K. Phase 12 (12A–12E) Progress
+- **12A–12C Security & Performance:** Added STRIDE `SECURITY_THREAT_MODEL.md`, `Phase12SecurityHardeningTests.java` (headers, IDOR/private-invite `403`, bbox bounds), `V11__performance_indexes_and_audit.sql`, and `performanceBudget.ts`.
+- **12D–12E Observability & Regression:** Added `infrastructure/monitoring/{prometheus.yml,grafana-dashboard.json}`, `OPERATIONAL_RUNBOOKS.md`, and `tests/e2e/verify_phase12.mjs` (security headers + 25-VU load smoke test).
+
+## 0J. Phase 11 (11A–11E) Progress (Merged `cbeacee`)
 - **11A–11C Android Native & Security:** Added `android/` Kotlin/Gradle project (`com.crisisverse.ai`, `minSdk=26`, `targetSdk=35`, `MainActivity.kt`, `CrisisVerseBridge.kt`, `SecureTokenStore.kt`, `CrisisVerseBridgeTest.kt`, `network_security_config.xml`).
 - **11D–11E Mobile Sync & CI:** Added `mobilePlatform.ts`, `offlineSyncQueue.ts`, `phase11Mobile.test.ts`, `verify_phase11.mjs`, and `.github/workflows/android-ci.yml` (`lintDebug`, `testDebugUnitTest`, `assembleDebug`, `bundleRelease`, SHA-256).
 

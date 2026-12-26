@@ -1,0 +1,10 @@
+{
+  "title": "CrisisVerse AI — Production Observability",
+  "schemaVersion": 39,
+  "panels": [
+    { "title": "HTTP Requests / Sec", "type": "timeseries", "targets": [{ "expr": "rate(http_server_requests_seconds_count[1m])" }] },
+    { "title": "HTTP P95 Latency (s)", "type": "timeseries", "targets": [{ "expr": "histogram_quantile(0.95, rate(http_server_requests_seconds_bucket[5m]))" }] },
+    { "title": "JVM Heap Used", "type": "gauge", "targets": [{ "expr": "jvm_memory_used_bytes{area=\"heap\"}" }] },
+    { "title": "HikariCP Active Connections", "type": "stat", "targets": [{ "expr": "hikaricp_connections_active" }] }
+  ]
+}

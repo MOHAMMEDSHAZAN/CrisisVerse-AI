@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Authenticated Java AI Gateway for Phase 9A-9E (GNN, MARL, Disaster Forecasting, Autonomous Command).
- * Uses deterministic Java fallbacks when the private Python AI service is offline.
+ * Authenticated Java AI Gateway for Phase 9A-9E (GNN, MARL, Disaster
+ * Forecasting, Autonomous Command).
+ * Uses deterministic Java fallbacks when the private Python AI service is
+ * offline.
  */
 @RestController
 @RequestMapping("/api/v1/ai")
@@ -52,7 +54,8 @@ public class Phase9AiController {
                 "modelId", String.valueOf(req.getOrDefault("modelId", "persistence-v1")),
                 "datasetId", String.valueOf(req.getOrDefault("datasetId", "bengaluru-indiranagar-v1")),
                 "educationalDisclaimer", "Simulated disaster trajectory forecast; not a live emergency warning.",
-                "predictions", List.of(Map.of("stepOffset", 1, "predictedFloodSeverity", 0.35, "q10Flood", 0.31, "q90Flood", 0.39)));
+                "predictions",
+                List.of(Map.of("stepOffset", 1, "predictedFloodSeverity", 0.35, "q10Flood", 0.31, "q90Flood", 0.39)));
     }
 
     @PostMapping("/command/plan")
