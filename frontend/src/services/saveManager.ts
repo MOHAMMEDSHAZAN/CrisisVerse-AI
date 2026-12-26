@@ -1,4 +1,5 @@
 import type { GameState } from '@sim/index';
+import type { ExperienceLevel } from '@/styles/designTokens';
 
 export const SAVE_STORAGE_KEY = 'crisisverse_save_v3';
 export const LEGACY_SAVE_KEY_V2 = 'crisisverse_save_v2';
@@ -17,6 +18,8 @@ export interface UserSettings {
   reducedMotion?: boolean;
   autoCloudSave?: boolean;
   optimizationMode?: OptimizationExecutionMode;
+  experienceLevel?: ExperienceLevel;
+  targetFps?: 30 | 60;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -213,6 +216,16 @@ export function loadUserSettings(): UserSettings {
     if (typeof parsed.reducedMotion === 'boolean') result.reducedMotion = parsed.reducedMotion;
     if (typeof parsed.autoCloudSave === 'boolean') result.autoCloudSave = parsed.autoCloudSave;
     if (parsed.optimizationMode) result.optimizationMode = parsed.optimizationMode;
+    if (
+      parsed.experienceLevel === 'BEGINNER' ||
+      parsed.experienceLevel === 'STRATEGIC' ||
+      parsed.experienceLevel === 'EXPERT'
+    ) {
+      result.experienceLevel = parsed.experienceLevel;
+    }
+    if (parsed.targetFps === 30 || parsed.targetFps === 60) {
+      result.targetFps = parsed.targetFps;
+    }
     return result;
   } catch {
     return { ...DEFAULT_SETTINGS };

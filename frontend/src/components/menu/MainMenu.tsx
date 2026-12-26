@@ -33,6 +33,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSimulationStore } from '@/store/useSimulationStore';
 import type { GraphicsQuality, OptimizationExecutionMode } from '@/services/saveManager';
+import type { ExperienceLevel } from '@/styles/designTokens';
 
 const MenuBackdropCanvas = lazy(() => import('./MenuBackdropCanvas'));
 
@@ -181,6 +182,33 @@ export function MainMenu() {
         </div>
       </div>
 
+      {/* Primary Gaming Lobby Navigation */}
+      <nav
+        aria-label="Lobby navigation"
+        className="relative z-10 mt-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0B1120]/85 p-1.5 text-xs"
+      >
+        {(
+          [
+            { label: 'PLAY', action: () => handleStartMission(false) },
+            { label: 'CAMPAIGN', action: () => setModal('CAMPAIGN') },
+            { label: 'MULTIPLAYER', action: () => setModal('MULTIPLAYER') },
+            { label: 'GARAGE', action: () => setModal('GARAGE') },
+            { label: 'ACHIEVEMENTS', action: () => setModal('PROGRESSION') },
+            { label: 'AI LAB', action: () => setModal('AI_LAB') },
+            { label: 'SETTINGS', action: () => setModal('SETTINGS') },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={item.action}
+            className="min-h-[40px] cursor-pointer rounded-lg px-3 py-1.5 font-bold tracking-wider text-slate-200 transition hover:bg-[#182638] hover:text-[#22C5E5]"
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
       {/* Main Content */}
       <div className="relative z-10 my-auto flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <motion.div
@@ -191,7 +219,7 @@ export function MainMenu() {
         >
           <div className="mb-3 inline-flex items-center gap-2.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold tracking-wider text-cyan-300 uppercase">
             <Activity className="h-4 w-4" />
-            Digital Twin Disaster Strategy
+            CRISISVERSE AI — TACTICAL RESCUE
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight text-white md:text-5xl">
             CRISIS<span className="text-cyan-400">VERSE</span> AI
@@ -441,6 +469,48 @@ export function MainMenu() {
                     }`}
                   >
                     {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-semibold text-slate-200">
+                Experience Level (Progressive Disclosure)
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {(['BEGINNER', 'STRATEGIC', 'EXPERT'] as ExperienceLevel[]).map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => updateSettings({ experienceLevel: lvl })}
+                    className={`cursor-pointer rounded-lg border py-2 text-[11px] font-semibold ${
+                      (settings.experienceLevel ?? 'BEGINNER') === lvl
+                        ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                        : 'border-slate-700 bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {lvl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-semibold text-slate-200">Target Frame Rate</label>
+              <div className="grid grid-cols-2 gap-2">
+                {([30, 60] as const).map((fpsTarget) => (
+                  <button
+                    key={fpsTarget}
+                    type="button"
+                    onClick={() => updateSettings({ targetFps: fpsTarget })}
+                    className={`cursor-pointer rounded-lg border py-1.5 font-semibold ${
+                      (settings.targetFps ?? 60) === fpsTarget
+                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                        : 'border-slate-700 bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {fpsTarget} FPS
                   </button>
                 ))}
               </div>

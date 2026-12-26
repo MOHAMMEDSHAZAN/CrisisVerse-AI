@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { CinematicStartup } from '@/components/common/CinematicStartup';
 import { MissionOutcomeModal } from '@/components/hud/MissionOutcomeModal';
 import { TacticalHud } from '@/components/hud/TacticalHud';
 import { TutorialOverlay } from '@/components/hud/TutorialOverlay';
@@ -93,12 +94,24 @@ const SpatialIntelligenceLabModal = lazy(() =>
     default: m.SpatialIntelligenceLabModal,
   })),
 );
+const VehicleGarageModal = lazy(() =>
+  import('@/components/modals/VehicleGarageModal').then((m) => ({
+    default: m.VehicleGarageModal,
+  })),
+);
+const AiLabHubModal = lazy(() =>
+  import('@/components/modals/AiLabHubModal').then((m) => ({
+    default: m.AiLabHubModal,
+  })),
+);
 
 export function App() {
   const screen = useAppStore((s) => s.screen);
   const modal = useAppStore((s) => s.modal);
   const setModal = useAppStore((s) => s.setModal);
+  const settings = useAppStore((s) => s.settings);
   const restoreSession = useAuthStore((s) => s.restoreSession);
+  const [startupDone, setStartupDone] = useState(false);
 
   useEffect(() => {
     if (!isStaticDemoRuntime()) {
@@ -108,6 +121,12 @@ export function App() {
 
   return (
     <>
+      {!startupDone && (
+        <CinematicStartup
+          reducedMotion={settings.reducedMotion}
+          onComplete={() => setStartupDone(true)}
+        />
+      )}
       {screen === 'MENU' ? (
         <MainMenu />
       ) : screen === 'BENGALURU_TWIN' ? (
@@ -148,6 +167,10 @@ export function App() {
         <SecuritySessionsModal />
         <TrainingArenaModal />
         <ExplainableAiModal />
+        {modal === 'GARAGE' && <VehicleGarageModal onClose={() => setModal(null)} />}
+        {modal === 'AI_LAB' && (
+          <AiLabHubModal onOpenModal={(m) => setModal(m)} onClose={() => setModal(null)} />
+        )}
       </Suspense>
     </>
   );
