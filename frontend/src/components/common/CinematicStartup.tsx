@@ -29,9 +29,9 @@ export function CinematicStartup({ reducedMotion = false, onComplete }: Cinemati
       <div className="relative mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#22C5E5]/40 bg-[#182638] shadow-[0_0_40px_rgba(34,197,229,0.2)]">
         <Shield className="h-10 w-10 text-[#22C5E5]" />
       </div>
-      <h1 className="text-center text-2xl font-extrabold tracking-[0.22em] text-[#F2F5F9] uppercase sm:text-3xl">
+      <div className="text-center text-2xl font-extrabold tracking-[0.22em] text-[#F2F5F9] uppercase sm:text-3xl">
         CRISISVERSE AI
-      </h1>
+      </div>
       <p className="mt-1 text-xs font-semibold tracking-[0.28em] text-[#FFB020] uppercase">
         TACTICAL RESCUE
       </p>
