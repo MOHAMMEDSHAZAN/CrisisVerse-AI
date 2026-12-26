@@ -155,3 +155,24 @@ class NeuralPredictResponseV1(BaseModel):
 class NeuralBatchPredictRequestV1(BaseModel):
     modelId: str = Field(..., min_length=1, max_length=64)
     items: list[NeuralPredictRequestV1] = Field(..., min_length=1, max_length=16)
+
+
+class AttributionRequestV1(BaseModel):
+    modelId: str = Field(..., min_length=1, max_length=64)
+    observation: dict[str, list]
+    actionMask: list[bool] = Field(..., min_length=79, max_length=79)
+
+
+class CompareActionsRequestV1(BaseModel):
+    modelId: str | None = Field(default=None, max_length=64)
+    observation: dict[str, list]
+    actionMask: list[bool] = Field(..., min_length=79, max_length=79)
+
+
+class CounterfactualRequestV1(BaseModel):
+    scenarioId: str = Field(..., min_length=1, max_length=64)
+    difficultyLevel: int = Field(default=2, ge=1, le=5)
+    seed: int = Field(default=3001)
+    initialActionId: int = Field(default=78, ge=0, le=78)
+    alternativeActionId: int = Field(default=0, ge=0, le=78)
+    horizonSteps: int = Field(default=15, ge=3, le=25)

@@ -22,6 +22,11 @@ const TrainingArenaModal = lazy(() =>
     default: m.TrainingArenaModal,
   })),
 );
+const ExplainableAiModal = lazy(() =>
+  import('@/features/explainability/ExplainableAiModal').then((m) => ({
+    default: m.ExplainableAiModal,
+  })),
+);
 const AlgorithmLabModal = lazy(() =>
   import('@/components/modals/AlgorithmLabModal').then((m) => ({ default: m.AlgorithmLabModal })),
 );
@@ -121,6 +126,7 @@ export function App() {
         <SpatialIntelligenceLabModal />
         <SecuritySessionsModal />
         <TrainingArenaModal />
+        <ExplainableAiModal />
       </Suspense>
     </>
   );

@@ -15,7 +15,8 @@ TRAIN_SEEDS = tuple(range(1000, 1200))
 VALIDATION_SEEDS = tuple(range(2000, 2050))
 EVAL_SEEDS = tuple(range(3000, 3050))
 FINAL_HOLDOUT_SEEDS = tuple(range(4000, 4050))  # Phase 7C historical holdout
-PHASE7D_HOLDOUT_SEEDS = tuple(range(5000, 5050))  # Untouched Phase 7D final evaluation partition
+PHASE7D_HOLDOUT_SEEDS = tuple(range(5000, 5050))  # Phase 7D holdout partition
+PHASE7E_HOLDOUT_SEEDS = tuple(range(6000, 6050))  # Untouched Phase 7E final evaluation partition
 
 SCENARIO_METADATA = {
     "operation-rising-waters": {

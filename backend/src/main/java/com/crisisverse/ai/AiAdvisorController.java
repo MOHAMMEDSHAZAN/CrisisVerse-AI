@@ -12,6 +12,7 @@ import com.crisisverse.ai.ChampionshipDtos.NeuralPredictResponse;
 import com.crisisverse.auth.token.AuthenticatedPrincipal;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,12 +30,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class AiAdvisorController {
     private final AiEngineClientService aiEngineClientService;
     private final ChampionshipSessionService championshipSessionService;
+    private final DecisionExplanationService decisionExplanationService;
 
     public AiAdvisorController(
             AiEngineClientService aiEngineClientService,
-            ChampionshipSessionService championshipSessionService) {
+            ChampionshipSessionService championshipSessionService,
+            DecisionExplanationService decisionExplanationService) {
         this.aiEngineClientService = aiEngineClientService;
         this.championshipSessionService = championshipSessionService;
+        this.decisionExplanationService = decisionExplanationService;
     }
 
     @GetMapping("/status")
@@ -85,5 +89,49 @@ public class AiAdvisorController {
             @AuthenticationPrincipal AuthenticatedPrincipal principal) {
         UUID playerId = UUID.fromString(principal.userId());
         return ResponseEntity.ok(championshipSessionService.listRecent(playerId));
+    }
+
+    @PostMapping("/explanations/decision")
+    public ResponseEntity<Map<String, Object>> explainDecision(
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @Valid @RequestBody ObservationStateV1 observation,
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId) {
+        UUID playerId = UUID.fromString(principal.userId());
+        return ResponseEntity.ok(
+                decisionExplanationService.explainDecision(playerId, observation, correlationId));
+    }
+
+    @PostMapping("/explanations/attribution")
+    public ResponseEntity<Map<String, Object>> explainAttribution(
+            @RequestBody Map<String, Object> payload,
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId) {
+        return ResponseEntity.ok(decisionExplanationService.explainAttribution(payload, correlationId));
+    }
+
+    @PostMapping("/explanations/compare")
+    public ResponseEntity<Map<String, Object>> compareActions(
+            @RequestBody Map<String, Object> payload,
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId) {
+        return ResponseEntity.ok(decisionExplanationService.compareActions(payload, correlationId));
+    }
+
+    @PostMapping("/counterfactuals/evaluate")
+    public ResponseEntity<Map<String, Object>> evaluateCounterfactuals(
+            @RequestBody Map<String, Object> payload,
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId) {
+        return ResponseEntity.ok(
+                decisionExplanationService.evaluateCounterfactuals(payload, correlationId));
+    }
+
+    @GetMapping("/explanations/history")
+    public ResponseEntity<List<AiDecisionAudit>> explanationHistory(
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        UUID playerId = UUID.fromString(principal.userId());
+        return ResponseEntity.ok(decisionExplanationService.listRecentAudits(playerId));
+    }
+
+    @GetMapping("/monitoring/summary")
+    public ResponseEntity<Map<String, Object>> monitoringSummary() {
+        return ResponseEntity.ok(decisionExplanationService.getMonitoringSummary());
     }
 }

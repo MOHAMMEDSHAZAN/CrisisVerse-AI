@@ -45,7 +45,9 @@ def main() -> None:
         ("dqn", "DQN", False, "dqn-unmasked-v1"),
     ]
     for folder, algo, masked, agent_id in candidates:
-        ckpt = root / folder / "checkpoints" / "final.zip"
+        best_ckpt = root / folder / "checkpoints" / "best_val.zip"
+        final_ckpt = root / folder / "checkpoints" / "final.zip"
+        ckpt = best_ckpt if best_ckpt.exists() else final_ckpt
         if ckpt.exists():
             model, _ = load_verified_model(ckpt, algorithm=algo)
             res = evaluate_trained_agent(

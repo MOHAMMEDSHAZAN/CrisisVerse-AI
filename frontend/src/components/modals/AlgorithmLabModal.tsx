@@ -79,13 +79,22 @@ export function AlgorithmLabModal() {
               roads).
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setModal(null)}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setModal('XAI_LAB')}
+              className="cursor-pointer rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20"
+            >
+              Explainable AI Lab
+            </button>
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Controls */}
