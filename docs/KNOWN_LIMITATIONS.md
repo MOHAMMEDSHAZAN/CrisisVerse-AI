@@ -1,0 +1,7 @@
+# CrisisVerse AI — Known Limitations
+
+1. **Public Static Demo vs Full-Stack Backend:** GitHub Pages hosts only the client-side WebGL/simulation bundle (`static-guest` mode). Cloud saves, JWT auth, PostGIS spatial queries, Redis rate limiting, and multiplayer require running the Docker Compose or Spring Boot backend.
+2. **RL Neural Policy Acceptance:** The experimental MaskablePPO checkpoints have not yet surpassed the `Strategic Heuristic` baseline on Level 4 multi-disaster holdout scenarios (`16.63%` vs `89.80%` rescue). Therefore `heuristic-urgency-dispatch-v1` remains the active production recommendation policy.
+3. **Geographic Dataset Provenance:** The `bengaluru-indiranagar-v1` dataset (`42` road nodes, `71` segments, `56` buildings, `5` facilities, `3` zones) combines curated OpenStreetMap-aligned coordinates with synthetic simulation metadata for deterministic gameplay.
+4. **Android Release Signing & Physical Device Testing:** CI builds and checksums `app-debug.apk` and `app-release.aab` automatically; production Play Store keystore signing and physical Realme 6 (Android 11) verification are manual steps documented in `docs/FINAL_ANDROID_RELEASE_GUIDE.md`.
+5. **Local Disk Constraint on Development Machine:** Docker Compose, Testcontainers, Trivy, and Android Gradle builds are verified on GitHub Actions Linux runners rather than locally on the Windows laptop due to limited free disk space.

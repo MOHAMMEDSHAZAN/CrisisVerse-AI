@@ -11,8 +11,8 @@ android {
         applicationId = "com.crisisverse.ai"
         minSdk = 26
         targetSdk = 35
-        versionCode = 110
-        versionName = "0.11.0"
+        versionCode = 1000
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"https://api.crisisverse.local\"")
     }

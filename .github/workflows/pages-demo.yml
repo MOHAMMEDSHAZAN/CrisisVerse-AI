@@ -1,0 +1,55 @@
+name: CrisisVerse Static Web Demo (GitHub Pages)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'simulation-engine/**'
+      - '.github/workflows/pages-demo.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-demo
+  cancel-in-progress: true
+
+jobs:
+  build-static-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build Offline-Capable Static WebGL Demo
+        working-directory: frontend
+        env:
+          VITE_APP_TITLE: 'CrisisVerse AI (Public Static Demo)'
+          VITE_ENABLE_MOCK_SIMULATION: 'true'
+          VITE_DEMO_MODE: 'static-guest'
+        run: |
+          npm ci
+          npm run build
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+
+  deploy-pages:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_GITHUB_PAGES == 'true' }}
+    needs: build-static-demo
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
