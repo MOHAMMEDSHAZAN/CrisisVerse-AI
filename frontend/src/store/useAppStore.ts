@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { audioManager } from '@/services/audioManager';
 import { type UserSettings, loadUserSettings, saveUserSettings } from '@/services/saveManager';
 
-export type AppScreen = 'MENU' | 'GAME';
+export type AppScreen = 'MENU' | 'GAME' | 'BENGALURU_TWIN';
 export type AppModal =
   | 'SETTINGS'
   | 'ABOUT'

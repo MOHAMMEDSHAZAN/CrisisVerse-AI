@@ -27,6 +27,11 @@ const ExplainableAiModal = lazy(() =>
     default: m.ExplainableAiModal,
   })),
 );
+const BengaluruDigitalTwinView = lazy(() =>
+  import('@/features/bengaluru/BengaluruDigitalTwinView').then((m) => ({
+    default: m.BengaluruDigitalTwinView,
+  })),
+);
 const AlgorithmLabModal = lazy(() =>
   import('@/components/modals/AlgorithmLabModal').then((m) => ({ default: m.AlgorithmLabModal })),
 );
@@ -91,6 +96,16 @@ export function App() {
     <>
       {screen === 'MENU' ? (
         <MainMenu />
+      ) : screen === 'BENGALURU_TWIN' ? (
+        <Suspense
+          fallback={
+            <div className="flex h-screen w-screen items-center justify-center bg-slate-950 text-xs text-slate-400">
+              Loading Bengaluru 3D Digital Twin...
+            </div>
+          }
+        >
+          <BengaluruDigitalTwinView />
+        </Suspense>
       ) : (
         <main className="relative h-screen w-screen overflow-hidden bg-[#070b14]">
           <Suspense

@@ -68,6 +68,9 @@ public class RateLimitPolicyRegistry {
             if ("/api/v1/timelines".equals(uri)) return TIMELINE_UPLOAD;
             if ("/api/v1/ai/recommend".equals(uri) || "/api/v1/ai/inference/predict".equals(uri)) return AI_RECOMMEND;
             if (uri.startsWith("/api/v1/ai/explanations/") || uri.startsWith("/api/v1/ai/counterfactuals/")) return AI_EXPLAIN;
+            if (uri.startsWith("/api/v1/geospatial/routing/")) return SPATIAL_ROUTE;
+            if (uri.startsWith("/api/v1/geospatial/optimization/dispatch") || uri.startsWith("/api/v1/geospatial/optimization/schedule")) return OPTI_ASSIGN;
+            if (uri.startsWith("/api/v1/geospatial/optimization/evacuation")) return OPTI_FLOW;
         }
         if ("PUT".equalsIgnoreCase(method) && uri.startsWith("/api/v1/saves/")) {
             return SAVE_UPLOAD;
