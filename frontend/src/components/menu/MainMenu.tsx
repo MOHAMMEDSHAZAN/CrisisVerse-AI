@@ -221,6 +221,18 @@ export function MainMenu() {
 
             <button
               type="button"
+              onClick={() => setScreen('BENGALURU_TWIN')}
+              className="flex cursor-pointer items-center justify-between rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-5 py-3 text-sm font-bold text-emerald-200 transition hover:bg-emerald-500/25"
+            >
+              <span className="flex items-center gap-2.5">
+                <Layers className="h-4 w-4 text-emerald-400" />
+                Bengaluru 3D Digital Twin
+              </span>
+              <span className="text-[11px] font-semibold text-emerald-300">INDIRANAGAR</span>
+            </button>
+
+            <button
+              type="button"
               disabled={!hasSaveAvailable}
               onClick={handleContinueMission}
               className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-700 bg-slate-900/90 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-cyan-500/50 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-45"
