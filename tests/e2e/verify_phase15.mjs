@@ -15,8 +15,10 @@ async function main() {
   await page.screenshot({ path: 'artifacts/phase15_startup.png' });
 
   const skipBtn = page.getByRole('button', { name: /Skip Intro/i });
-  if (await skipBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
-    await skipBtn.click();
+  if (await skipBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await skipBtn.click({ timeout: 1500 }).catch(() => {
+      // Intro may auto-complete right before click lands
+    });
   }
 
   await page.getByText('TACTICAL RESCUE').first().waitFor({ timeout: 15000 });
