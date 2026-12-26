@@ -40,6 +40,7 @@ interface AppStore {
 
 const initialSettings = loadUserSettings();
 audioManager.setEnabled(initialSettings.soundEnabled);
+audioManager.setMusicEnabled(Boolean(initialSettings.musicEnabled));
 
 export const useAppStore = create<AppStore>((set, get) => ({
   screen: 'MENU',
@@ -50,6 +51,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   updateSettings: (partial) => {
     const next = { ...get().settings, ...partial };
     audioManager.setEnabled(next.soundEnabled);
+    audioManager.setMusicEnabled(Boolean(next.musicEnabled));
     saveUserSettings(next);
     set({ settings: next });
   },

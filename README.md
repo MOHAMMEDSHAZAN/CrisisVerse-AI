@@ -2,9 +2,12 @@
 
 **Play to Save Lives. Think to Change the World.**
 
+[![Live Static Demo](https://img.shields.io/badge/Play_Live_Demo-GitHub_Pages-06b6d4?style=for-the-badge)](https://mohammedshazan.github.io/CrisisVerse-AI/)
+[![GitHub Release](https://img.shields.io/badge/Download_Android_APK-v1.1.0-10b981?style=for-the-badge)](https://github.com/MOHAMMEDSHAZAN/CrisisVerse-AI/releases)
+
 An AI-powered 3D disaster response digital twin, strategy simulation game, and distributed optimization platform built with **React**, **TypeScript**, **Three.js (React Three Fiber)**, **MapLibre GL**, **Java 21 + Spring Boot 3.4.3**, **PostgreSQL 16 + PostGIS 3.4**, **Redis 7.4.12**, **Python 3.12 + FastAPI + PyTorch**, **Docker Compose**, and **Android (Kotlin + WebViewAssetLoader)**.
 
-> **Educational Simulation Notice:** CrisisVerse AI models simplified urban disaster mechanics for education, systems engineering, and operations research demonstrations. It is not a scientifically validated emergency prediction or operational dispatch tool.
+> **Live Static Demo vs Full-Stack Mode:** [https://mohammedshazan.github.io/CrisisVerse-AI/](https://mohammedshazan.github.io/CrisisVerse-AI/) runs the offline-capable 3D WebGL client in **Static Offline Demo** mode (5 campaign missions, Bengaluru Digital Twin, Algorithm Lab, Butterfly Effect, Crisis Replay, Alternate Timelines). Cloud saves, JWT auth, PostGIS spatial queries, and WebSocket multiplayer run via the local **Docker Compose** or **Spring Boot** stack.
 
 ---
 

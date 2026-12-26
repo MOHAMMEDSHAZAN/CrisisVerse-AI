@@ -5,13 +5,13 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  CheckCircle2,
   Cloud,
   Cpu,
   GitBranch,
   GraduationCap,
   History,
   Layers,
-  Lock,
   LogIn,
   LogOut,
   Maximize2,
@@ -384,26 +384,30 @@ export function MainMenu() {
           </div>
         </motion.div>
 
-        {/* Future Roadmap / Coming Soon Card */}
+        {/* Platform Capabilities Card */}
         <div className="w-full max-w-xs rounded-xl border border-slate-800 bg-slate-900/85 p-4 text-xs">
           <div className="mb-2 flex items-center justify-between font-bold tracking-wider text-slate-300 uppercase">
-            <span>Upcoming Phases</span>
-            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-300">
-              COMING SOON
+            <span>Platform Modules</span>
+            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
+              v1.1.0 READY
             </span>
           </div>
-          <ul className="space-y-2 text-slate-400">
+          <ul className="space-y-2 text-slate-300">
             <li className="flex items-center gap-2">
-              <Lock className="h-3.5 w-3.5 text-slate-500" />
-              <span>Phase 3: Java Spring Boot + PostGIS Sync</span>
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              <span>5-Mission Campaign + Bengaluru Twin</span>
             </li>
             <li className="flex items-center gap-2">
-              <Lock className="h-3.5 w-3.5 text-slate-500" />
-              <span>Phase 4: PyTorch Neural Risk & Routing AI</span>
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Butterfly Effect, Replay &amp; Timelines</span>
             </li>
             <li className="flex items-center gap-2">
-              <Lock className="h-3.5 w-3.5 text-slate-500" />
-              <span>Phase 6: Multi-Hazard Campaign Scenarios</span>
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Java 21 DSA, PostGIS &amp; Dual Redis</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              <span>FastAPI AI, RL Arena &amp; Android APK</span>
             </li>
           </ul>
         </div>
@@ -415,7 +419,7 @@ export function MainMenu() {
           Educational Simulation Notice: Fictional Bengaluru-inspired environment. Not a live
           operational tool.
         </span>
-        <span>Phase 2 · Local Deterministic Simulation Core</span>
+        <span>v1.1.0 · Deterministic Simulation &amp; Digital Twin</span>
       </footer>
 
       {/* Settings Modal */}
@@ -472,6 +476,21 @@ export function MainMenu() {
                 }`}
               >
                 {settings.soundEnabled ? 'Enabled' : 'Muted'}
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 p-3">
+              <span className="font-semibold text-slate-200">Ambient Tactical Music</span>
+              <button
+                type="button"
+                onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })}
+                className={`cursor-pointer rounded-md px-3 py-1 font-semibold ${
+                  settings.musicEnabled
+                    ? 'bg-cyan-500/20 text-cyan-300'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {settings.musicEnabled ? 'Playing' : 'Off'}
               </button>
             </div>
 

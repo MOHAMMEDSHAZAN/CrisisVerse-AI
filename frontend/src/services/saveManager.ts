@@ -12,6 +12,7 @@ export type OptimizationExecutionMode = 'AUTO' | 'JAVA' | 'LOCAL';
 export interface UserSettings {
   graphicsQuality: GraphicsQuality;
   soundEnabled: boolean;
+  musicEnabled?: boolean;
   floodIntensity: number;
   reducedMotion?: boolean;
   autoCloudSave?: boolean;
@@ -21,6 +22,7 @@ export interface UserSettings {
 export const DEFAULT_SETTINGS: UserSettings = {
   graphicsQuality: 'MEDIUM',
   soundEnabled: true,
+  musicEnabled: false,
   floodIntensity: 1.0,
   reducedMotion: false,
   autoCloudSave: false,
@@ -206,7 +208,12 @@ export function loadUserSettings(): UserSettings {
         ? parsed.floodIntensity
         : DEFAULT_SETTINGS.floodIntensity;
 
-    return { graphicsQuality: quality, soundEnabled, floodIntensity };
+    const result: UserSettings = { graphicsQuality: quality, soundEnabled, floodIntensity };
+    if (typeof parsed.musicEnabled === 'boolean') result.musicEnabled = parsed.musicEnabled;
+    if (typeof parsed.reducedMotion === 'boolean') result.reducedMotion = parsed.reducedMotion;
+    if (typeof parsed.autoCloudSave === 'boolean') result.autoCloudSave = parsed.autoCloudSave;
+    if (parsed.optimizationMode) result.optimizationMode = parsed.optimizationMode;
+    return result;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

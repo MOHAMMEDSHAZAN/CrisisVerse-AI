@@ -43,7 +43,7 @@ jobs:
           path: frontend/dist
 
   deploy-pages:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_GITHUB_PAGES == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' }}
     needs: build-static-demo
     runs-on: ubuntu-latest
     environment:

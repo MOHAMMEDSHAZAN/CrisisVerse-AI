@@ -8,6 +8,8 @@ import { ChampionshipModal } from '@/components/modals/ChampionshipModal';
 import { SandboxModal } from '@/components/modals/SandboxModal';
 import { AuthModal } from '@/features/auth/AuthModal';
 import { SessionExpiredDialog } from '@/features/auth/SessionExpiredDialog';
+import { TacticalLoadingScreen } from '@/components/common/TacticalLoadingScreen';
+import { isStaticDemoRuntime } from '@/hooks/useBackendHealth';
 import { useAppStore } from '@/store/useAppStore';
 import { useAuthStore } from '@/store/useAuthStore';
 
@@ -99,7 +101,9 @@ export function App() {
   const restoreSession = useAuthStore((s) => s.restoreSession);
 
   useEffect(() => {
-    void restoreSession();
+    if (!isStaticDemoRuntime()) {
+      void restoreSession();
+    }
   }, [restoreSession]);
 
   return (
@@ -107,24 +111,12 @@ export function App() {
       {screen === 'MENU' ? (
         <MainMenu />
       ) : screen === 'BENGALURU_TWIN' ? (
-        <Suspense
-          fallback={
-            <div className="flex h-screen w-screen items-center justify-center bg-slate-950 text-xs text-slate-400">
-              Loading Bengaluru 3D Digital Twin...
-            </div>
-          }
-        >
+        <Suspense fallback={<TacticalLoadingScreen label="Loading Bengaluru 3D Digital Twin..." />}>
           <BengaluruDigitalTwinView />
         </Suspense>
       ) : (
         <main className="relative h-screen w-screen overflow-hidden bg-[#070b14]">
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center bg-[#070b14] text-sm font-semibold text-cyan-300">
-                Initializing 3D Digital Twin...
-              </div>
-            }
-          >
+          <Suspense fallback={<TacticalLoadingScreen label="Initializing 3D Digital Twin..." />}>
             <DigitalTwinCanvas />
           </Suspense>
           <TacticalHud />

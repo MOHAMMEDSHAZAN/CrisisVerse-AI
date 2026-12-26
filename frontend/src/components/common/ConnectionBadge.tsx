@@ -5,11 +5,13 @@ export function ConnectionBadge({ health }: { health: BackendHealthStatus }) {
   const styles =
     health.state === 'ONLINE'
       ? 'border-emerald-500/40 bg-emerald-950/60 text-emerald-300'
-      : health.state === 'DEGRADED'
-        ? 'border-amber-500/40 bg-amber-950/60 text-amber-300'
-        : health.state === 'CONNECTING'
-          ? 'border-cyan-500/40 bg-cyan-950/60 text-cyan-300'
-          : 'border-rose-500/40 bg-rose-950/60 text-rose-300';
+      : health.state === 'STATIC_DEMO'
+        ? 'border-cyan-500/40 bg-cyan-950/60 text-cyan-200'
+        : health.state === 'DEGRADED'
+          ? 'border-amber-500/40 bg-amber-950/60 text-amber-300'
+          : health.state === 'CONNECTING'
+            ? 'border-cyan-500/40 bg-cyan-950/60 text-cyan-300'
+            : 'border-rose-500/40 bg-rose-950/60 text-rose-300';
 
   return (
     <div
@@ -26,10 +28,11 @@ export function ConnectionBadge({ health }: { health: BackendHealthStatus }) {
         <Wifi className="h-3.5 w-3.5" />
       )}
       <span>
-        BACKEND: {health.state}
-        {health.latencyMs !== null && health.state === 'ONLINE' ? ` (${health.latencyMs}ms)` : ''}
+        {health.state === 'STATIC_DEMO'
+          ? 'STATIC OFFLINE DEMO'
+          : `BACKEND: ${health.state}${health.latencyMs !== null && health.state === 'ONLINE' ? ` (${health.latencyMs}ms)` : ''}`}
       </span>
-      {health.state !== 'ONLINE' && (
+      {health.state !== 'ONLINE' && health.state !== 'STATIC_DEMO' && (
         <button
           type="button"
           onClick={health.reconnect}
