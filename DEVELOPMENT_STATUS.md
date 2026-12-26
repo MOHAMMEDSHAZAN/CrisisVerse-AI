@@ -1,12 +1,18 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 7D — Extended Reinforcement Learning, Human vs Trained AI Arena & Experimental Neural Inference  
-**Phase Status:** Implemented & Locally Verified (Pending PR #10 10-Job CI, E2E & Extended Training)  
+**Current Phase:** Phase 7E — Explainable AI, Hybrid Decision Intelligence, RL Optimization & MLOps  
+**Phase Status:** Implemented & Verifying (PR #11 + 10-Job CI + Controlled Phase 7E Experiment)  
 **Last Updated:** 2026-12-26  
 
 ---
 
-## 0E. Phase 7D Progress
+## 0F. Phase 7E Progress
+- **Regression Diagnosis & RL Optimization:** Diagnosed Phase 7D `50k` regression (`final.zip` vs `best_val.zip` peak at `25k` steps, coarse `timesteps // 4` validation cadence, constant LR). Updated `evaluate_models.py` to prefer `best_val.zip`, added linear LR decay + `timesteps // 8` cadence + capped `ent_coef <= 0.005` in `maskable_ppo_trainer.py`, and reserved untouched `PHASE7E_HOLDOUT_SEEDS` (`6000..6049`).
+- **Explainable AI & Counterfactuals:** Added `DecisionExplainer`, `ExplanationValidator`, `FeatureAttributionService` (action-masked grouped ablation), `ActionRankingService` (top-5 valid actions), `CounterfactualAnalysisService` (isolated 12-node MDP rollouts up to 25 steps), and `HybridRecommendationEngine` (retaining `heuristic-urgency-dispatch-v1` default with explicit `HEURISTIC_FALLBACK`).
+- **MLOps, Optimization & Monitoring:** Extended `ModelRegistry` lifecycle (`EXPERIMENTAL`..`ACTIVE`/`RETIRED` + `rollback()`), added `model_optimizer.py` (`no_grad`, `inference_mode`, dynamic int8 quantization benchmarks), `AiMonitoringService` (`/api/v1/monitoring/summary`), and model card/evaluation endpoints.
+- **Java Backend & Frontend XAI Lab:** Fixed `GlobalExceptionHandler` `TransactionSystemException`/`JpaSystemException` -> `409 Conflict` for concurrent revocation; added `V8__ai_decision_audit.sql`, `AiDecisionAudit`, `DecisionExplanationService`, `/api/v1/ai/explanations/{decision,attribution,compare,history}`, `/api/v1/ai/counterfactuals/evaluate`, `/api/v1/ai/monitoring/summary`, and `ExplainableAiModal.tsx` (`XAI_LAB`).
+
+## 0E. Phase 7D Progress (Merged `8c11cf2`)
 - **Failure Analysis & Curriculum:** Added [NEURAL_AGENT_FAILURE_ANALYSIS.md](file:///c:/Users/moham/OneDrive/Desktop/Game/docs/NEURAL_AGENT_FAILURE_ANALYSIS.md), reserved untouched `PHASE7D_HOLDOUT_SEEDS` (`5000..5049`), added `upward_probe_probability=0.15` to `CurriculumScheduler`, and implemented experimental `run_masked_dqn_prototype` (`masked_dqn_trainer.py`).
 - **Model Compatibility & Neural Inference:** Added `ModelCompatibilityManifest`, `validate_arena_observation`, `NeuralInferenceService` (allowlist, LRU cache, SHA-256 verification, explicit `NEURAL_MODEL_UNAVAILABLE` fallback), and FastAPI `/api/v1/models/{id}/compatibility`, `/api/v1/inference/predict`, `/api/v1/inference/batch`.
 - **Java Spring Boot & Persistence:** Added Flyway `V7__championship_sessions.sql`, `ChampionshipSession`, `ChampionshipSessionService`, `/api/v1/ai/models`, `/api/v1/ai/inference/predict`, `/api/v1/ai/championship/sessions` (owner-scoped, duplicate-completion `409 Conflict`).

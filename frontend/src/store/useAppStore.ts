@@ -24,6 +24,7 @@ export type AppModal =
   | 'SPATIAL_LAB'
   | 'SECURITY_SESSIONS'
   | 'TRAINING_ARENA'
+  | 'XAI_LAB'
   | null;
 
 interface AppStore {
