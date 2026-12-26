@@ -24,19 +24,19 @@ async function main() {
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
   await page.getByText('CrisisVerse AI').first().waitFor({ timeout: 10000 });
 
-  // Verify Algorithm Lab & AI Training Lab preview
-  await page.getByRole('button', { name: /Algorithm Lab/i }).click();
+  // Verify Algorithm Visualization Lab, Java Optimization Lab & AI Training Lab preview
+  await page.getByRole('button', { name: /Algorithm Visualization Lab/i }).click();
+  await page.getByText(/Algorithm Visualization Laboratory/i).waitFor({ timeout: 10000 });
   await page.getByText(/AI Training Lab Preview/i).waitFor({ timeout: 10000 });
   await page.getByText(/TRAINING ENVIRONMENT READY/i).waitFor({ timeout: 5000 });
   await page.screenshot({ path: 'artifacts/screenshots/phase7d_algo_training_lab.png' });
-  await page.keyboard.press('Escape').catch(() => {});
   const closeAlgoBtn = page.locator('div.fixed button').filter({ has: page.locator('svg') }).first();
   if (await closeAlgoBtn.isVisible().catch(() => false)) {
     await closeAlgoBtn.click().catch(() => {});
   }
 
-  // Open Human vs AI Championship -> Launch 12-Node Training Arena
-  await page.getByRole('button', { name: /Human vs AI Championship/i }).click();
+  // Open Human vs AI -> Launch 12-Node Training Arena
+  await page.getByRole('button', { name: /Human vs AI/i }).click();
   await page.getByRole('button', { name: /Launch 12-Node Training Arena/i }).click();
   await page.getByText(/12-Node Training Arena/i).waitFor({ timeout: 10000 });
 
