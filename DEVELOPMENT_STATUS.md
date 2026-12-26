@@ -1,12 +1,17 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 12 (12A–12E) — Production Security Hardening, Performance, Observability & Regression  
-**Phase Status:** Implemented & Verifying (PR #16 + 10-Job CI + `verify_phase12.mjs`)  
+**Current Phase:** Phase 13 (13A–13E) — Final Deployment, Playable Prototype, Android Release & Portfolio (`v1.0.0`)  
+**Phase Status:** Implemented & Verifying (PR #17 + 10-Job CI + Android CI + `verify_phase13.mjs`)  
 **Last Updated:** 2026-12-26  
 
 ---
 
-## 0K. Phase 12 (12A–12E) Progress
+## 0L. Phase 13 (13A–13E) Progress
+- **13A–13B Cloud Deployment & Static Demo:** Added `.env.production.example`, `.github/workflows/pages-demo.yml` (static WebGL guest demo), `HOSTING_FEASIBILITY_REPORT.md`, and `PRODUCTION_DEPLOYMENT_GUIDE.md`; upgraded all GitHub Actions workflows (`checkout@v7`, `setup-node@v7`, `setup-java@v6`, `setup-python@v7`, `upload-artifact@v7`, `download-artifact@v8`, `setup-gradle@v6`) and pinned `maven-dependency-plugin:3.8.1` in `Combined Backend JaCoCo Coverage`.
+- **13C Android Release Metadata:** Bumped `android/app/build.gradle.kts` to `versionCode = 1000`, `versionName = "1.0.0"` and documented sideloading in `FINAL_ANDROID_RELEASE_GUIDE.md`.
+- **13D–13E Portfolio Docs & Verification:** Rewrote `README.md`, added `CHANGELOG.md`, `FINAL_*_REPORT.md`, `RESUME_PROJECT_DESCRIPTIONS.md`, `TECHNICAL_INTERVIEW_GUIDE.md`, `DEMO_VIDEO_SCRIPT.md`, `USER_GUIDE.md`, `KNOWN_LIMITATIONS.md`, `RELEASE_CHECKLIST.md`, and `tests/e2e/verify_phase13.mjs`.
+
+## 0K. Phase 12 (12A–12E) Progress (Merged `7cabd25`, Tagged `v0.12.0`)
 - **12A–12C Security & Performance:** Added STRIDE `SECURITY_THREAT_MODEL.md`, `Phase12SecurityHardeningTests.java` (headers, IDOR/private-invite `403`, bbox bounds), `V11__performance_indexes_and_audit.sql`, and `performanceBudget.ts`.
 - **12D–12E Observability & Regression:** Added `infrastructure/monitoring/{prometheus.yml,grafana-dashboard.json}`, `OPERATIONAL_RUNBOOKS.md`, and `tests/e2e/verify_phase12.mjs` (security headers + 25-VU load smoke test).
 
