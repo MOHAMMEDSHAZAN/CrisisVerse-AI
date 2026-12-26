@@ -77,14 +77,13 @@ export function TrainingArenaModal() {
   const [busy, setBusy] = useState(false);
 
   const humanMask = useMemo(() => computeArenaActionMask(humanState), [humanState]);
-  const validHumanActions = useMemo(
-    () =>
-      humanMask
-        .map((ok, i) => (ok ? i : -1))
-        .filter((i) => i >= 0)
-        .slice(0, 10),
-    [humanMask],
-  );
+  const validHumanActions = useMemo(() => {
+    const nonWait = humanMask
+      .map((ok, i) => (ok && i !== ARENA_WAIT_INDEX ? i : -1))
+      .filter((i) => i >= 0)
+      .slice(0, 8);
+    return [...nonWait, ARENA_WAIT_INDEX];
+  }, [humanMask]);
 
   const humanScore = useMemo(() => computeArenaScore(humanState), [humanState]);
   const aiScore = useMemo(() => computeArenaScore(aiState), [aiState]);

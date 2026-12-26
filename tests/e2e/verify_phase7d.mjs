@@ -40,9 +40,9 @@ async function main() {
   await page.getByRole('button', { name: /Launch 12-Node Training Arena/i }).click();
   await page.getByText(/12-Node Training Arena/i).waitFor({ timeout: 10000 });
 
-  // Execute a valid Human action (WAIT or DISPATCH)
-  const waitBtn = page.getByRole('button', { name: /^WAIT$/i });
-  await waitBtn.click();
+  // Execute a valid Human action (DISPATCH)
+  const dispatchBtn = page.getByRole('button', { name: /DISPATCH veh-/i }).first();
+  await dispatchBtn.click();
   await page.getByText(/1\/45/).first().waitFor({ timeout: 5000 });
   await page.screenshot({ path: 'artifacts/screenshots/phase7d_training_arena.png' });
 
