@@ -27,6 +27,9 @@ export type AppModal =
   | 'XAI_LAB'
   | 'ADVANCED_AI_LAB'
   | 'MULTIPLAYER'
+  | 'GARAGE'
+  | 'AI_LAB'
+  | 'ACHIEVEMENTS'
   | null;
 
 interface AppStore {
