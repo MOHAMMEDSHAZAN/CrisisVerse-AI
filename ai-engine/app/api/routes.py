@@ -1,6 +1,11 @@
 from fastapi import APIRouter, HTTPException
 
 from app.agents.heuristic_agent import MODEL_ID, MODEL_VERSION, recommend_heuristic_action
+from app.command.autonomous_planner import (
+    AutonomousEmergencyPlanner,
+    AutonomousPlanRequest,
+    AutonomousResponsePlan,
+)
 from app.core.config import settings
 from app.environments.action_codec import ACTION_SPACE_SIZE
 from app.environments.environment_config import (
@@ -16,6 +21,14 @@ from app.explainability import (
     DecisionExplainer,
     HybridRecommendationEngine,
 )
+from app.forecasting.disaster_forecaster import (
+    DisasterForecasterService,
+    DisasterForecastResponse,
+    ForecastRequestV1,
+)
+from app.gnn.contracts import GraphActionV2, GraphObservationV2
+from app.gnn.graph_encoder import LightweightMessagePassingGNN
+from app.marl.marl_agents import evaluate_marl_team
 from app.models.compatibility import build_manifest
 from app.models.torch_smoke import verify_torch_cpu_smoke
 from app.schemas.contracts import (
@@ -290,3 +303,33 @@ def get_model_evaluation(model_id: str) -> dict:
 @router.get("/monitoring/summary")
 def get_monitoring_summary() -> dict:
     return monitoring_service.summary()
+
+
+_gnn_engine = LightweightMessagePassingGNN()
+_forecaster = DisasterForecasterService()
+_planner = AutonomousEmergencyPlanner()
+
+
+@router.post("/gnn/recommend", response_model=GraphActionV2)
+def recommend_gnn_action(obs: GraphObservationV2) -> GraphActionV2:
+    return _gnn_engine.recommend(obs)
+
+
+@router.post("/marl/evaluate")
+def evaluate_multi_agent_team() -> dict:
+    return evaluate_marl_team()
+
+
+@router.get("/forecasts/models")
+def list_forecast_models() -> list[dict[str, str]]:
+    return _forecaster.list_models()
+
+
+@router.post("/forecasts/predict", response_model=DisasterForecastResponse)
+def predict_disaster_forecast(req: ForecastRequestV1) -> DisasterForecastResponse:
+    return _forecaster.predict(req)
+
+
+@router.post("/command/plan", response_model=AutonomousResponsePlan)
+def build_autonomous_plan(req: AutonomousPlanRequest) -> AutonomousResponsePlan:
+    return _planner.build_plan(req)

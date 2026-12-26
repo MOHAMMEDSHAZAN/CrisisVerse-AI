@@ -1,12 +1,18 @@
 # CrisisVerse AI — Development Status
 
-**Current Phase:** Phase 8 (8A–8E) — Bengaluru Geospatial Digital Twin, Disaster Simulation & Intelligent Routing  
-**Phase Status:** Implemented & Verifying (PR #12 + 10-Job CI + `verify_phase8.mjs`)  
+**Current Phase:** Phase 9 (9A–9E) — Graph Neural Networks, Multi-Agent RL, Predictive Forecasting & Autonomous Command  
+**Phase Status:** Implemented & Verifying (PR #13 + 10-Job CI + `verify_phase9.mjs`)  
 **Last Updated:** 2026-12-26  
 
 ---
 
-## 0G. Phase 8 (8A–8E) Progress
+## 0H. Phase 9 (9A–9E) Progress
+- **9A GNN (`ai-engine/app/gnn/`):** Added `GraphObservationV2`, `GraphActionV2`, `VariableGraphEncoder`, and permutation-invariant `LightweightMessagePassingGNN` (`gnn-edge-sage-v1`) supporting 12, 36, and 42-node graphs.
+- **9B MARL (`ai-engine/app/marl/`):** Added 5-role `MultiAgentCrisisEnv` with deterministic conflict resolution and `CentralizedStrategicCoordinator`.
+- **9C Forecasting (`ai-engine/app/forecasting/`):** Added `DisasterForecasterService` (`persistence-v1`, `moving-average-v1`, `temporal-gru-v1`, `q10`–`q90` intervals, educational disclaimer).
+- **9D–9E Autonomous Command & UI:** Added `AutonomousEmergencyPlanner`, Java `Phase9AiController` fallbacks, `AdvancedAiLabModal.tsx`, and `verify_phase9.mjs`.
+
+## 0G. Phase 8 (8A–8E) Progress (Merged `3e9ad70`, Tagged `v0.8.0`)
 - **8A Geospatial Foundation:** Added bounded Indiranagar–Ulsoor dataset (`bengaluru-indiranagar-v1`: `42` nodes, `71` segments, `56` buildings, `5` facilities, `3` zones, `ODbL-1.0` attribution), `scripts/fetch_bengaluru_osm.py`, PostGIS `V9__bengaluru_buildings_schema.sql`, and `/api/v1/geospatial/**` REST APIs.
 - **8B Bengaluru 3D Digital Twin:** Added `BengaluruDigitalTwinCanvas.tsx` (Three.js `InstancedMesh` buildings, road network, Ulsoor Lake, parks, day/night lighting, rain, camera presets) and offline MapLibre GL JS `BengaluruMinimap.tsx`.
 - **8C–8D Disasters & Routing:** Added 5 deterministic Bengaluru scenarios (`bengaluruSimulationEngine.ts`), `bengaluruRouter.ts` (Dijkstra, A*, Bidirectional A*, detours), and Java `BengaluruGeospatialService` reusing `DijkstraRouter`, `AStarRouter`, `HungarianAssigner`, `DinicMaxFlowSolver`, and `EmergencyTaskScheduler`.
