@@ -251,6 +251,7 @@ jobs:
           node tests/e2e/verify_phase8.mjs
           node tests/e2e/verify_phase9.mjs
           node tests/e2e/verify_phase10.mjs
+          node tests/e2e/verify_phase11.mjs
       - name: Run Trivy Container Vulnerability Scans & Generate CycloneDX SBOM
         run: |
           mkdir -p artifacts/sbom
