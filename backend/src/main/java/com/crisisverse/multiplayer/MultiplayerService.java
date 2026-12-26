@@ -4,6 +4,7 @@ import com.crisisverse.common.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -109,7 +110,7 @@ public class MultiplayerService {
         String datasetId = req.datasetId() == null ? "bengaluru-indiranagar-v1" : req.datasetId();
         String graphVersion = req.graphVersion() == null ? "blr-graph-v1" : req.graphVersion();
         String checksum = sha256(roomId + ":0:100:0:0");
-        Instant now = Instant.now();
+        Timestamp now = Timestamp.from(Instant.now());
 
         jdbc.update(
                 """
@@ -232,7 +233,7 @@ public class MultiplayerService {
                 INSERT INTO multiplayer_participants (id, room_id, user_id, display_name, role, ready, connected, joined_at)
                 VALUES (?, ?, ?, ?, ?, FALSE, TRUE, ?)
                 """,
-                UUID.randomUUID().toString(), roomId, userId, username, role, Instant.now());
+                UUID.randomUUID().toString(), roomId, userId, username, role, Timestamp.from(Instant.now()));
         return getRoom(roomId);
     }
 
@@ -266,7 +267,7 @@ public class MultiplayerService {
         }
         jdbc.update(
                 "UPDATE multiplayer_rooms SET status = 'IN_PROGRESS', updated_at = ? WHERE id = ?",
-                Instant.now(), roomId);
+                Timestamp.from(Instant.now()), roomId);
         return getRoom(roomId);
     }
 
@@ -322,7 +323,7 @@ public class MultiplayerService {
                     actionType,
                     "{\"vehicleId\":\"" + safe(cmd.vehicleId()) + "\",\"targetId\":\"" + safe(cmd.targetId()) + "\"}",
                     nextChecksum,
-                    Instant.now());
+                    Timestamp.from(Instant.now()));
         } catch (DataIntegrityViolationException dup) {
             throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_COMMAND", "Duplicate commandId rejected.");
         }
@@ -333,7 +334,7 @@ public class MultiplayerService {
                 SET server_tick = ?, resources_remaining = ?, rescued_population = ?, state_checksum = ?, version = version + 1, updated_at = ?
                 WHERE id = ? AND version = (SELECT version FROM multiplayer_rooms WHERE id = ?)
                 """,
-                nextTick, nextResources, nextRescued, nextChecksum, Instant.now(), roomId, roomId);
+                nextTick, nextResources, nextRescued, nextChecksum, Timestamp.from(Instant.now()), roomId, roomId);
         if (updated == 0) {
             throw new ApiException(HttpStatus.CONFLICT, "CONCURRENT_TICK_CONFLICT", "Concurrent match update; retry.");
         }
@@ -351,14 +352,14 @@ public class MultiplayerService {
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_COMPLETED", "Match already finalized.");
         }
         int finalScore = Math.max(0, room.rescuedPopulation() * 100 - room.casualties() * 60 + room.resourcesRemaining() * 5);
-        jdbc.update("UPDATE multiplayer_rooms SET status = 'COMPLETED', updated_at = ? WHERE id = ?", Instant.now(), roomId);
+        jdbc.update("UPDATE multiplayer_rooms SET status = 'COMPLETED', updated_at = ? WHERE id = ?", Timestamp.from(Instant.now()), roomId);
         jdbc.update(
                 """
                 INSERT INTO verified_match_results (id, room_id, mode, scenario_id, scoring_version, rescued_population, casualties, final_score, created_at)
                 VALUES (?, ?, ?, ?, 'v10.0', ?, ?, ?, ?)
                 """,
                 UUID.randomUUID().toString(), roomId, room.mode(), room.scenarioId(),
-                room.rescuedPopulation(), room.casualties(), finalScore, Instant.now());
+                room.rescuedPopulation(), room.casualties(), finalScore, Timestamp.from(Instant.now()));
 
         for (ParticipantView p : detail.participants()) {
             if ("SPECTATOR".equals(p.role()) || "AI_TEAMMATE".equals(p.role())) continue;
@@ -371,7 +372,7 @@ public class MultiplayerService {
                         wins = wins + ?, updated_at = ?
                     WHERE user_id = ?
                     """,
-                    delta, finalScore >= 1000 ? 1 : 0, Instant.now(), p.userId());
+                    delta, finalScore >= 1000 ? 1 : 0, Timestamp.from(Instant.now()), p.userId());
         }
 
         return Map.of(
@@ -394,7 +395,7 @@ public class MultiplayerService {
         String id = UUID.randomUUID().toString();
         jdbc.update(
                 "INSERT INTO tournaments (id, name, scenario_id, format, status, created_at) VALUES (?, ?, ?, 'SINGLE_ELIMINATION', 'OPEN', ?)",
-                id, name, scenarioId == null ? "bengaluru-ulsoor-monsoon" : scenarioId, Instant.now());
+                id, name, scenarioId == null ? "bengaluru-ulsoor-monsoon" : scenarioId, Timestamp.from(Instant.now()));
         return Map.of("id", id, "name", name, "format", "SINGLE_ELIMINATION", "status", "OPEN");
     }
 
@@ -417,7 +418,7 @@ public class MultiplayerService {
         if (exists == null || exists == 0) {
             jdbc.update(
                     "INSERT INTO player_ratings (user_id, username, elo_rating, matches_played, wins, losses, draws, updated_at) VALUES (?, ?, 1200, 0, 0, 0, 0, ?)",
-                    userId, username, Instant.now());
+                    userId, username, Timestamp.from(Instant.now()));
         }
     }
 
