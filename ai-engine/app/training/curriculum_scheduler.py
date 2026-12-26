@@ -30,6 +30,7 @@ class CurriculumScheduler:
         min_rescue_rate: float = 0.85,
         consecutive_windows: int = 2,
         mixed_sampling_probability: float = 0.20,
+        upward_probe_probability: float = 0.15,
         seed: int = 1001,
     ) -> None:
         self.current_level = start_level
@@ -38,13 +39,20 @@ class CurriculumScheduler:
         self.min_rescue_rate = min_rescue_rate
         self.consecutive_windows = consecutive_windows
         self.mixed_sampling_probability = mixed_sampling_probability
+        self.upward_probe_probability = upward_probe_probability
         self._consecutive_passes = 0
         self._rng = np.random.default_rng(seed)
         self.history: list[CurriculumTransition] = []
 
     def sample_difficulty(self) -> int:
-        if self.current_level > 1 and float(self._rng.random()) < self.mixed_sampling_probability:
+        roll = float(self._rng.random())
+        if self.current_level > 1 and roll < self.mixed_sampling_probability:
             return int(self._rng.integers(1, self.current_level))
+        if (
+            self.current_level < self.max_level
+            and roll >= (1.0 - self.upward_probe_probability)
+        ):
+            return self.current_level + 1
         return self.current_level
 
     def record_validation(

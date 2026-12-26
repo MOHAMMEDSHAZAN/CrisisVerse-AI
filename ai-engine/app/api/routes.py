@@ -11,18 +11,24 @@ from app.environments.environment_config import (
     SUPPORTED_SCENARIOS,
 )
 from app.environments.observation_space import build_observation_space
+from app.models.compatibility import build_manifest
 from app.models.torch_smoke import verify_torch_cpu_smoke
 from app.schemas.contracts import (
     ActionRecommendationV1,
     EnvironmentMetadataV1,
     HealthResponse,
+    ModelCompatibilityV1,
     ModelMetadataV1,
+    NeuralBatchPredictRequestV1,
+    NeuralPredictRequestV1,
+    NeuralPredictResponseV1,
     ObservationStateV1,
     ReadinessResponse,
     ValidationResponseV1,
 )
 from app.services.action_masker import filter_permitted_actions
 from app.services.feature_extractor import extract_feature_summary
+from app.services.inference_service import ALLOWED_NEURAL_MODELS, neural_inference_service
 
 router = APIRouter(prefix="/api/v1", tags=["ai-engine"])
 
@@ -116,3 +122,61 @@ def get_environment(environment_id: str) -> EnvironmentMetadataV1:
     if environment_id != ENV_ID:
         raise HTTPException(status_code=404, detail=f"Environment '{environment_id}' not found")
     return _build_env_metadata()
+
+
+@router.get("/models/{model_id}", response_model=ModelMetadataV1)
+def get_model(model_id: str) -> ModelMetadataV1:
+    if model_id == MODEL_ID:
+        return list_models()[0]
+    if model_id in ALLOWED_NEURAL_MODELS:
+        algo, masked = ALLOWED_NEURAL_MODELS[model_id]
+        return ModelMetadataV1(
+            modelId=model_id,
+            version="1.0.0",
+            kind="HEURISTIC_BASELINE",
+            isTrainedRl=neural_inference_service.is_model_available(model_id),
+            description=f"Experimental {algo} (masked={masked}) for 12-node Training Arena.",
+            torchCpuReady=verify_torch_cpu_smoke(),
+        )
+    raise HTTPException(status_code=404, detail=f"Model '{model_id}' not found")
+
+
+@router.get("/models/{model_id}/compatibility", response_model=ModelCompatibilityV1)
+def get_model_compatibility(model_id: str) -> ModelCompatibilityV1:
+    if model_id != MODEL_ID and model_id not in ALLOWED_NEURAL_MODELS:
+        raise HTTPException(status_code=404, detail=f"Model '{model_id}' not found")
+    manifest = build_manifest(model_id=model_id)
+    return ModelCompatibilityV1(
+        modelId=manifest.model_id,
+        modelVersion=manifest.model_version,
+        environmentId=manifest.environment_id,
+        environmentVersion=manifest.environment_version,
+        obsSchemaVersion=manifest.obs_schema_version,
+        actionSpaceSize=manifest.action_space_size,
+        rewardConfigVersion=manifest.reward_config_version,
+        compatibleWith12NodeArena=manifest.compatible_with_12_node_arena,
+        compatibleWith36NodeCity=manifest.compatible_with_36_node_city,
+        reason=manifest.reason,
+    )
+
+
+@router.post("/inference/predict", response_model=NeuralPredictResponseV1)
+def predict_neural_action(req: NeuralPredictRequestV1) -> NeuralPredictResponseV1:
+    try:
+        res = neural_inference_service.predict(req.modelId, req.observation, req.actionMask)
+        return NeuralPredictResponseV1(**res)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/inference/batch", response_model=list[NeuralPredictResponseV1])
+def predict_neural_batch(req: NeuralBatchPredictRequestV1) -> list[NeuralPredictResponseV1]:
+    try:
+        return [
+            NeuralPredictResponseV1(
+                **neural_inference_service.predict(req.modelId, item.observation, item.actionMask)
+            )
+            for item in req.items
+        ]
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

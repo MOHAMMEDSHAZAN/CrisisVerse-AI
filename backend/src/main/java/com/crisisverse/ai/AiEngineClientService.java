@@ -7,6 +7,9 @@ import com.crisisverse.ai.AiBridgeDtos.HazardStateV1;
 import com.crisisverse.ai.AiBridgeDtos.ObservationStateV1;
 import com.crisisverse.ai.AiBridgeDtos.PythonRecommendationPayload;
 import com.crisisverse.ai.AiBridgeDtos.UnitStateV1;
+import com.crisisverse.ai.ChampionshipDtos.ExperimentalModelInfo;
+import com.crisisverse.ai.ChampionshipDtos.NeuralPredictRequest;
+import com.crisisverse.ai.ChampionshipDtos.NeuralPredictResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -157,6 +160,104 @@ public class AiEngineClientService {
                 properties.isEnabled() ? circuitState.get().name() : "DISABLED",
                 consecutiveFailures.get(),
                 healthy);
+    }
+
+    public List<ExperimentalModelInfo> listExperimentalModels() {
+        return List.of(
+                new ExperimentalModelInfo(
+                        "maskable-ppo-v1",
+                        "MASKABLE_PPO",
+                        "1.0.0",
+                        "PILOT_TRAINED",
+                        true,
+                        false,
+                        "Primary 12-node masked PPO candidate (experimental; incompatible with 36-node city)."),
+                new ExperimentalModelInfo(
+                        "ppo-unmasked-v1",
+                        "PPO",
+                        "1.0.0",
+                        "PILOT_TRAINED",
+                        true,
+                        false,
+                        "Unmasked PPO baseline for 12-node Training Arena."),
+                new ExperimentalModelInfo(
+                        "dqn-unmasked-v1",
+                        "DQN",
+                        "1.0.0",
+                        "PILOT_TRAINED",
+                        true,
+                        false,
+                        "Unmasked DQN baseline for 12-node Training Arena."));
+    }
+
+    public NeuralPredictResponse predictNeuralArena(NeuralPredictRequest req, String correlationId) {
+        String corrId = (correlationId != null && !correlationId.isBlank())
+                ? correlationId
+                : UUID.randomUUID().toString();
+        if (!properties.isEnabled()) {
+            return neuralFallback(req, "Python AI engine disabled; using explicit heuristic fallback.");
+        }
+        CircuitState current = circuitState.get();
+        if (current == CircuitState.OPEN) {
+            long elapsed = System.currentTimeMillis() - openedAtEpochMs.get();
+            if (elapsed < properties.getOpenCooldownMs()) {
+                return neuralFallback(req, "AI engine circuit breaker OPEN; using explicit heuristic fallback.");
+            }
+            circuitState.compareAndSet(CircuitState.OPEN, CircuitState.HALF_OPEN);
+        }
+        try {
+            String body = objectMapper.writeValueAsString(req);
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(properties.getBaseUrl() + "/api/v1/inference/predict"))
+                    .timeout(Duration.ofMillis(properties.getTimeoutMs()))
+                    .header("Content-Type", "application/json")
+                    .header("X-Correlation-Id", corrId)
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 200) {
+                consecutiveFailures.set(0);
+                circuitState.set(CircuitState.CLOSED);
+                return objectMapper.readValue(response.body(), NeuralPredictResponse.class);
+            }
+            recordFailure("HTTP " + response.statusCode() + " from neural inference");
+            return neuralFallback(req, "Neural inference returned HTTP " + response.statusCode() + ".");
+        } catch (Exception ex) {
+            if (ex instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            recordFailure(ex.getClass().getSimpleName() + ": " + ex.getMessage());
+            return neuralFallback(req, "Neural inference unavailable or timed out.");
+        }
+    }
+
+    private NeuralPredictResponse neuralFallback(NeuralPredictRequest req, String reason) {
+        int chosen = 78;
+        List<Boolean> mask = req.actionMask();
+        for (int i = 0; i < 78 && i < mask.size(); i++) {
+            if (Boolean.TRUE.equals(mask.get(i))) {
+                chosen = i;
+                break;
+            }
+        }
+        String cmd = chosen == 78 ? "WAIT" : (chosen < 48 ? "DISPATCH_TASK" : (chosen < 72 ? "EVACUATE_TO_FACILITY" : "ALLOCATE_SUPPLIES"));
+        Integer vIdx = chosen == 78 ? null : (chosen < 48 ? chosen / 8 : (chosen < 72 ? (chosen - 48) / 4 : chosen - 72));
+        Integer tIdx = chosen == 78 ? null : (chosen < 48 ? chosen % 8 : (chosen < 72 ? (chosen - 48) % 4 : null));
+        return new NeuralPredictResponse(
+                req.modelId(),
+                "unavailable",
+                "1.0.0",
+                "Discrete(79)",
+                chosen,
+                cmd,
+                vIdx,
+                tIdx,
+                true,
+                0.1,
+                "NEURAL_MODEL_UNAVAILABLE",
+                true,
+                reason,
+                false);
     }
 
     private void recordFailure(String reason) {

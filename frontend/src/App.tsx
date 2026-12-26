@@ -17,6 +17,11 @@ const SecuritySessionsModal = lazy(() =>
     default: m.SecuritySessionsModal,
   })),
 );
+const TrainingArenaModal = lazy(() =>
+  import('@/features/championship/TrainingArenaModal').then((m) => ({
+    default: m.TrainingArenaModal,
+  })),
+);
 const AlgorithmLabModal = lazy(() =>
   import('@/components/modals/AlgorithmLabModal').then((m) => ({ default: m.AlgorithmLabModal })),
 );
@@ -115,6 +120,7 @@ export function App() {
         <CloudTimelineLibraryModal />
         <SpatialIntelligenceLabModal />
         <SecuritySessionsModal />
+        <TrainingArenaModal />
       </Suspense>
     </>
   );

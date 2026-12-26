@@ -114,3 +114,44 @@ class EnvironmentMetadataV1(BaseModel):
     observationKeys: dict[str, list[int]]
     trainedRlModelsAvailable: bool = False
     statusLabel: str = "TRAINING ENVIRONMENT READY"
+
+
+class ModelCompatibilityV1(BaseModel):
+    modelId: str
+    modelVersion: str
+    environmentId: str
+    environmentVersion: str
+    obsSchemaVersion: str
+    actionSpaceSize: int
+    rewardConfigVersion: str
+    compatibleWith12NodeArena: bool
+    compatibleWith36NodeCity: bool
+    reason: str
+
+
+class NeuralPredictRequestV1(BaseModel):
+    modelId: str = Field(..., min_length=1, max_length=64)
+    observation: dict[str, list]
+    actionMask: list[bool] = Field(..., min_length=79, max_length=79)
+
+
+class NeuralPredictResponseV1(BaseModel):
+    modelId: str
+    modelVersion: str
+    observationSchemaVersion: str
+    actionSchemaVersion: str
+    actionId: int
+    commandType: str
+    vehicleIndex: int | None
+    targetIndex: int | None
+    actionValid: bool
+    inferenceMs: float
+    modelStatus: str
+    fallbackUsed: bool
+    fallbackReason: str | None = None
+    isTrainedNeuralPrediction: bool
+
+
+class NeuralBatchPredictRequestV1(BaseModel):
+    modelId: str = Field(..., min_length=1, max_length=64)
+    items: list[NeuralPredictRequestV1] = Field(..., min_length=1, max_length=16)

@@ -246,6 +246,7 @@ jobs:
           npx playwright install chromium
           node tests/e2e/verify_phase6f.mjs
           node tests/e2e/verify_phase6g.mjs
+          node tests/e2e/verify_phase7d.mjs
       - name: Run Trivy Container Vulnerability Scans & Generate CycloneDX SBOM
         run: |
           mkdir -p artifacts/sbom
